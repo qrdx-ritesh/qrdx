@@ -88,6 +88,7 @@ export {
   damagedCodewords,
   getCodewordMap,
 } from "./codeword-map";
+export * from "./compact";
 /** Width and height of a code when `size` isn't given (128 px). */
 export { DEFAULT_SIZE } from "./constants";
 export * from "./detection";

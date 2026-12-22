@@ -235,6 +235,17 @@ The React-free renderer, from `qrdx/core`:
 | `getQRCodeData(props)`, `getQRCodeSVGProps(props, data)` | The two halves of `resolveQRCodeProps` |
 | `getQRSymbol(props)` | The QR symbol the props draw, before styling: `{ version, level, mask, size, modules }`. `level` is the level encoded, after the encoder's free raise (none with `exactLevel`); `modules` is row by row, `true` for dark |
 
+## Micro QR and rMQR
+
+| Export | Returns | What it does |
+| --- | --- | --- |
+| `encodeMicroQR(text, options?)`, `encodeRMQR(text, options?)` | `CompactQRSymbol` | Encodes text as a Micro QR or rMQR symbol: `{ format, version, errorCorrection, mask, width, height, modules }` |
+| `getCompactQRSVG(symbol, options?)` | `string` | The symbol as SVG |
+| `getCompactQRPNG(symbol, options?)`, `getCompactQRPDF(symbol, options?)` | `Uint8Array` | The symbol as a PNG or a vector PDF |
+| `drawCompactQR(context, symbol, options?)` | `void` | Draws it on a 2D canvas |
+
+Options and limits are in [Micro QR and rMQR](/docs/utilities#micro-qr-and-rmqr).
+
 ## Utilities
 
 `getSolidColor`, `getContrastRatio`, `getContrastLevel`, `getLuminance`, `hexToRgb`, `SUPPORTS_PATH2D`, `getColorString`, `normalizeColorConfig`, `isGradient`, `isImagePaint`, `decodePNGPixels`, `sanitizeFrameText` and `isLatin1Text` are described on [Utilities](/docs/utilities).

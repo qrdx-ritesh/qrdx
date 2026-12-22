@@ -728,6 +728,34 @@ import { colorConfigSchema, normalizeColorConfig, type ColorConfig } from "qrdx/
 const parsed = colorConfigSchema.parse(JSON.parse(userInput));
 ```
 
+## Micro QR and rMQR
+
+Micro QR (ISO/IEC 18004, M1 to M4) is a square code from 11×11 to 17×17 modules. rMQR (ISO/IEC 23941) is a rectangle from 7×43 to 17×139 modules, for narrow labels. Both are exported from `qrdx`, `qrdx/core` and `qrdx/vanilla`, and need no DOM except `drawCompactQR`.
+
+```ts
+import {
+  encodeMicroQR,
+  encodeRMQR,
+  getCompactQRPDF,
+  getCompactQRPNG,
+  getCompactQRSVG,
+} from "qrdx/core";
+
+const tiny = encodeMicroQR("LOT 4821"); // { version: "M3", width: 15, height: 15, modules, … }
+const strip = encodeRMQR("https://qrdx.dev", { prefer: "height" });
+
+const svg = getCompactQRSVG(tiny);
+const png = getCompactQRPNG(strip, { moduleSize: 8 }); // Uint8Array
+const pdf = getCompactQRPDF(strip, { moduleSize: 2 }); // Uint8Array, 2 points a module
+```
+
+- **Capacity.** Micro QR holds up to 35 digits, 21 alphanumeric characters or 15 bytes. rMQR holds up to 361 digits, 219 alphanumeric characters or 150 bytes at level M. Alphanumeric means 0-9, A-Z, space and `$%*+-./:`. Other text is written as UTF-8 bytes without an ECI marker, so check that your scanner reads it as UTF-8.
+- **Error correction.** Micro QR: L, M or Q (Q on M4 only); M1 only detects errors and is used when you ask for no level. rMQR: M (the default) or H. The level is raised when the text still fits the same version; pass `boostErrorCorrection: false` to keep yours.
+- **Versions.** Pass `version` (`"M1"`…`"M4"`, or `"R7x43"`…`"R17x139"`, listed in `RMQR_VERSIONS`) to fix the size. Otherwise Micro QR takes the smallest that fits and rMQR the one `prefer` picks: `"area"` (default), `"width"` or `"height"`.
+- **Drawing.** Options are `moduleSize` (8), `margin` (2 modules, the standards' quiet zone), `fgColor` and `bgColor`. These symbols are drawn as plain square modules: the QR styles, logos and frames don't apply.
+- **Errors.** Text that doesn't fit, or an option out of range, throws a `CompactQRError`.
+- **Scanners.** Support for Micro QR and rMQR varies more than for standard QR codes; test with the reader you'll use.
+
 ## Error correction
 
 | Level | Recovers |
