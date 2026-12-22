@@ -21,7 +21,6 @@ import { getSavedCommunityFrames } from "@/actions/community";
 import { useEditableStyle } from "@/components/editor/style-scope";
 import { peekOfficialEntryOfSpec } from "@/lib/frames/library";
 import { useFrameLibrary } from "@/lib/frames/use-frame-library";
-import { useThemesData } from "@/lib/hooks/themes/use-themes-data";
 import { useSessionGuard } from "@/lib/hooks/use-gaurds";
 import { soundEvent } from "@/lib/sound/emit";
 import { SectionContext } from "../section-context";
@@ -82,6 +81,23 @@ export function frameName(frame: AnyQRFrame | undefined, none: string) {
   return getBuiltInFrame(frame.style)?.name ?? none;
 }
 
+/**
+ * The custom frames of your workspace's themes (where Frame Studio saves).
+ * The themes action is loaded only when the list is fetched, so the Frame
+ * panel doesn't pull the database module into every page that shows it.
+ */
+function useThemeFrames() {
+  const { data: session } = authClient.useSession();
+  return useQuery({
+    // Same key as useThemesData, without importing it (it loads the action)
+    queryKey: ["themes", "list"],
+    queryFn: async () => (await import("@/actions/qr-themes")).getThemes(),
+    enabled: Boolean(session?.user),
+    placeholderData: [],
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
 /** Frames saved from the community, for the signed-in picker. */
 function useSavedFrames() {
   const { data: session } = authClient.useSession();
@@ -116,7 +132,7 @@ export function FrameStylePicker({
   const frame: AnyQRFrame = style.frame ?? { style: "none" };
   const custom = frame.style === "custom" ? frame : null;
   const { data: community = [] } = useSavedFrames();
-  const { data: themes } = useThemesData();
+  const { data: themes } = useThemeFrames();
   // Saved frames: the community ones, then the custom frames of your
   // workspace's themes (where Frame Studio saves)
   const saved = useMemo(() => {

@@ -98,7 +98,7 @@ export function SafeZone({
         />
         <button
           aria-label={t("resizeCodeArea")}
-          className="absolute -right-3 -bottom-3 size-6 cursor-nwse-resize touch-none rounded-full border-2 border-background bg-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
+          className="absolute -end-3 -bottom-3 size-6 cursor-nwse-resize touch-none rounded-full border-2 border-background bg-foreground focus-visible:ring-[3px] focus-visible:ring-ring/60"
           onKeyDown={(event) => key(event, true)}
           onPointerCancel={end}
           onPointerDown={(event) => start(event, true)}
