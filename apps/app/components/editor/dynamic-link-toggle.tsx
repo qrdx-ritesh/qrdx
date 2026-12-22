@@ -179,7 +179,7 @@ export function dynamicDestination(raw: string): string | null {
 // large inline logo is left out of the saved design.
 const MAX_SAVED_STYLE_LENGTH = 900_000;
 
-function styleForCode(styles: ThemeStyles): {
+export function styleForCode(styles: ThemeStyles): {
   style: ThemeStyles;
   trimmed: boolean;
 } {
@@ -380,7 +380,7 @@ export function PlaygroundLimitCard(
 
 // A choice on the panel's surface: nothing at rest, a soft fill on hover,
 // and the picked one a soft fill with a ring.
-const choiceItemClass =
+export const choiceItemClass =
   "hover:bg-foreground/5 hover:text-foreground data-[state=on]:bg-foreground/5 data-[state=on]:text-foreground data-[state=on]:ring-2 data-[state=on]:ring-foreground/80 h-auto flex-col items-start gap-0.5 rounded-lg px-3 py-2 text-start whitespace-normal";
 
 /**

@@ -175,13 +175,14 @@ beforeEach(() => {
 describe("which codes can be dynamic", () => {
   it("only the URL type, with the reason for the others", () => {
     expect(dynamicBlockedReason("url")).toBeNull();
-    expect(dynamicBlockedReason("wifi")).toBe(
-      "Wi-Fi details are stored in the code itself.",
+    expect(dynamicBlockedReason("phone")).toBe(
+      "The phone number is stored in the code itself.",
     );
-    expect(dynamicBlockedReason("vcard")).toMatch(/Contact details/);
     expect(dynamicBlockedReason("bitcoin")).toMatch(/Payment details/);
-    // Link types encode a web address, but the builder makes URL codes.
-    expect(dynamicBlockedReason("instagram")).toMatch(/Use the URL type/);
+    // The builder makes URL codes; these have their own switch.
+    for (const type of ["wifi", "vcard", "instagram"] as const) {
+      expect(dynamicBlockedReason(type)).toMatch(/Dynamic switch/);
+    }
     expect(dynamicBlockedReason("dubsh")).toMatch(/already dynamic/);
   });
 
@@ -217,7 +218,7 @@ describe("which codes can be dynamic", () => {
       builderRequestFor({ ...base, contentType: "wifi", linked: null }),
     ).toEqual({
       ok: false,
-      reason: "Wi-Fi details are stored in the code itself.",
+      reason: "Use the Dynamic switch under the form.",
     });
   });
 

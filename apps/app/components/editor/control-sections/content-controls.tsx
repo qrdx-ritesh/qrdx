@@ -88,6 +88,7 @@ import {
 import { ExampleForm } from "@/components/editor/content-forms/example-form";
 import { ContentTypeSelector } from "@/components/editor/content-type-selector";
 import { ThemeGallery } from "@/components/editor/theme-gallery";
+import { TypeDynamicToggle } from "@/components/editor/type-dynamic-toggle";
 import { seasonalPresetsFirst } from "@/components/seasonal/preset-order";
 import { soundEvent } from "@/lib/sound/emit";
 import { useQREditorStore } from "@/store/editor-store";
@@ -292,6 +293,7 @@ export function ContentControls() {
         <div className="space-y-5">
           <ContentTypeSelector />
           <ExampleForm Form={Form} key={contentType} type={contentType} />
+          <TypeDynamicToggle />
         </div>
 
         <div className="border-t pt-5">

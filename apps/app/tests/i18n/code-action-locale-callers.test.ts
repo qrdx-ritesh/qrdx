@@ -80,6 +80,7 @@ const SERVER_CALLERS = new Set([
   "app/(app)/dashboard/codes/_lib/code-option-actions.ts",
   "app/api/playground/codes/route.ts",
   "app/api/playground/codes/[id]/route.ts",
+  "app/api/playground/pages/route.ts",
   "app/api/barcodes/route.ts",
 ]);
 

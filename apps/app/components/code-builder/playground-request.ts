@@ -4,6 +4,7 @@
 // lib/playground-apply.ts and the tests can use it as is.
 
 import { FILE_PAGE_TYPES } from "@/lib/landing/file-page-types";
+import { hasTypeDynamic } from "@/lib/playground-dynamic";
 import type { ContentType } from "@/types/qr-content";
 import type { QRStyle } from "@/types/theme";
 import type { CodeBuilderRequest } from "./store";
@@ -17,8 +18,6 @@ export interface LinkedCodeRef {
 
 /** Why a content type can't become a dynamic code, by type. */
 const STORED_IN_CODE: Partial<Record<ContentType, string>> = {
-  wifi: "Wi-Fi details are stored in the code itself.",
-  vcard: "Contact details are stored in the code itself.",
   phone: "The phone number is stored in the code itself.",
   email: "The email is stored in the code itself.",
   sms: "The text message is stored in the code itself.",
@@ -29,12 +28,15 @@ const STORED_IN_CODE: Partial<Record<ContentType, string>> = {
 };
 
 /**
- * Null when the type can become a dynamic code (only the URL type can), or
- * a short reason. The other link types encode a web address too, but the
- * builder makes URL codes, so they're pointed there.
+ * Null when the builder can make the type dynamic (only the URL type), or a
+ * short reason. Types with their own Dynamic switch (lib/playground-dynamic)
+ * are pointed to it.
  */
 export function dynamicBlockedReason(type: ContentType): string | null {
   if (type === "url") return null;
+  if (hasTypeDynamic(type)) {
+    return "Use the Dynamic switch under the form.";
+  }
   if (type === "dubsh") {
     return "Dub links are already dynamic. Change where they point in Dub.";
   }

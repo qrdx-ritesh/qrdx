@@ -4174,7 +4174,21 @@
       "destinationUpdated": "Destination updated",
       "designSavedToTheCode": "Design saved to the code",
       "couldntCopyTheShortLink": "Couldn't copy the short link",
-      "inviteForMore": "Or <link>invite a friend</link>: when they make their first dynamic code, you both get {count, number} more."
+      "inviteForMore": "Or <link>invite a friend</link>: when they make their first dynamic code, you both get {count, number} more.",
+      "fillFormFirst": "Complete the form above to make it dynamic.",
+      "enterpriseWifiStatic": "Enterprise Wi-Fi stays static: a guest page can't carry its sign-in.",
+      "contactPageNote": "Dynamic makes a contact page with a Save contact button. Anyone with the link can see these details.",
+      "wifiPageNote": "Dynamic makes a page showing the network name and password. Scanning doesn't join the network by itself, the phone needs a connection to load the page, and anyone with the link can see the password.",
+      "eventPageNote": "Dynamic makes an event page with calendar links. Scanning opens the page instead of adding the event straight from the code, so the phone needs a connection.",
+      "fewerSquares": "Dynamic uses a {dynamic, number} × {dynamic, number} grid instead of {current, number} × {current, number}, so each square prints larger at the same size.",
+      "yourPageIsLive": "Your page is live and the QR code opens it",
+      "editThePageAnyTime": "Edit the page at any time. Printed codes keep working.",
+      "pageKeepsOldDetails": "The page still shows the details from when you made it. Edit the page to change them.",
+      "editPage": "Edit page",
+      "backToStatic": "Back to a static QR code",
+      "codeHoldsDetails": "The QR code holds what's in the form again. The dynamic code stays in your dashboard.",
+      "managePages": "Manage pages",
+      "couldntReachQrdx": "Couldn't reach QRdx. Check your connection and try again."
     },
     "frameInline": {
       "frameTextMenu": {

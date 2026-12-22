@@ -41,7 +41,7 @@ import { assertCustomCssAllowed } from "@/ee/white-label/access";
 import { HttpError } from "@/lib/error-response";
 import { assertPageNotFrozen } from "@/lib/freeze/server";
 import { PRODUCT_BLOCK_TYPE, pageGtin } from "@/lib/gs1/digital-link";
-import { parseLandingPageContent } from "@/lib/landing/blocks";
+import { createBlock, parseLandingPageContent } from "@/lib/landing/blocks";
 import { findSamples } from "@/lib/landing/samples";
 import { templateSampleTexts } from "@/lib/landing/template-samples";
 import {
@@ -82,6 +82,20 @@ export const createPageSchema = z.object({
    * its current design); omitted = the workspace's default theme.
    */
   style: createCodeSchema.shape.style,
+  /**
+   * The page's blocks in place of the template's, keeping its theme: the
+   * playground's Dynamic switch fills a page from the form's fields.
+   */
+  blocks: z
+    .array(
+      z.object({
+        type: slugPart,
+        props: z.record(z.string(), z.unknown()),
+      }),
+    )
+    .min(1)
+    .max(5)
+    .optional(),
 });
 
 export const publishPageSchema = z.object({
@@ -468,7 +482,18 @@ export async function createPage(
     throw pageLimitReached(limit);
   }
 
-  const content = buildTemplateContent(input.type, input.variantId);
+  let content = buildTemplateContent(input.type, input.variantId);
+  if (input.blocks) {
+    // Checked like a publish from the page editor.
+    content = validateContent({
+      ...content,
+      blocks: input.blocks.map(({ type, props }) => ({
+        ...createBlock(type),
+        props,
+      })),
+    });
+    await assertContentAllowed(scope, content);
+  }
   const pageId = cuid();
   const now = new Date();
   await db.insert(landingPage).values({

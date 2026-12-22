@@ -120,3 +120,35 @@ describe("a hosted page's code design", () => {
     ).toBe(false);
   });
 });
+
+describe("a hosted page made from the form's fields", () => {
+  const draft = (props: Record<string, unknown>) =>
+    createPageSchema.parse({
+      type: "wifi",
+      title: "Cafe",
+      style: PLAYGROUND_STYLE,
+      blocks: [{ type: "wifi", props }],
+    });
+
+  it("holds those blocks in place of the template's, in its theme", async () => {
+    await createPage(SCOPE, draft({ ssid: "Cafe", password: "flatwhite" }));
+    const [page] = fakeDb.rows("landingPage") as {
+      content: { blocks: { type: string; props: object }[]; theme: object };
+    }[];
+    expect(page?.content.blocks).toHaveLength(1);
+    expect(page?.content.blocks[0]).toMatchObject({
+      type: "wifi",
+      props: { ssid: "Cafe", password: "flatwhite" },
+    });
+    expect(page?.content.theme).toBeDefined();
+    expect(pageCode().style).toEqual(PLAYGROUND_STYLE);
+  });
+
+  it("checks them like a publish, leaving nothing behind", async () => {
+    await expect(
+      createPage(SCOPE, draft({ ssid: "", password: "x" })),
+    ).rejects.toMatchObject({ code: "VALIDATION_ERROR" });
+    expect(fakeDb.rows("landingPage")).toHaveLength(0);
+    expect(fakeDb.rows("qrCode")).toHaveLength(0);
+  });
+});

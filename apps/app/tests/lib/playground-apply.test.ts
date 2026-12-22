@@ -700,9 +700,7 @@ describe("open=dynamic", () => {
       expect(codeBuilder.open).not.toHaveBeenCalled();
       expect(usePlaygroundFocusStore.getState().dynamicPick).toBe(false);
       expect(outcome.applied).toEqual(["type"]);
-      expect(outcome.notice).toBe(
-        "Wi-Fi details are stored in the code itself.",
-      );
+      expect(outcome.notice).toBe("Use the Dynamic switch under the form.");
     }
   });
 

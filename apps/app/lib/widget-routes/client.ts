@@ -7,6 +7,7 @@ import type { z } from "zod";
 import type { SavedTheme } from "@/app/(app)/dashboard/themes/_lib/theme";
 import type { createBarcodeSchema } from "@/lib/barcodes/schema";
 import type { KnownCheckoutSurface } from "@/lib/checkout-surface";
+import type { DynamicPageDraft } from "@/lib/playground-dynamic";
 import type { BillingInterval, PaidPlan } from "@/lib/pricing";
 import type {
   BarcodeActionResult,
@@ -21,6 +22,8 @@ import type { ThemeStyles } from "@/types/theme";
 export const WIDGET_ROUTES = {
   /** POST: a dynamic code from the Dynamic toggle (createQrCode, via "playground") */
   dynamicCodes: "/api/playground/codes",
+  /** POST: a hosted page and its code from the Dynamic toggle (createLandingPage) */
+  dynamicPages: "/api/playground/pages",
   /** PATCH: the linked code's destination or design (updateQrCode) */
   dynamicCode: (id: string) =>
     `/api/playground/codes/${encodeURIComponent(id)}`,
@@ -138,6 +141,13 @@ export function createDynamicCode(
   locale?: string,
 ): Promise<QrCodeActionResult<DynamicCodeRef>> {
   return call(inLocale(WIDGET_ROUTES.dynamicCodes, locale), "POST", input);
+}
+
+export function createDynamicPage(
+  input: DynamicPageDraft & { style: ThemeStyles },
+  locale?: string,
+): Promise<QrCodeActionResult<DynamicCodeRef & { pageId: string }>> {
+  return call(inLocale(WIDGET_ROUTES.dynamicPages, locale), "POST", input);
 }
 
 export function updateDynamicCode(

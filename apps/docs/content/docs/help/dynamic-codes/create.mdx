@@ -27,7 +27,17 @@ QRdx confirms with "Your QR code is now dynamic". The switch now shows the short
 
 <Shot id="playground-dynamic-on" />
 
-The switch is for the URL type. For a contact card, a menu or any other content you want to change later, create a [mobile page](/docs/help/pages-and-forms/create-a-page), which gets a dynamic code of its own.
+### Other content types
+
+Types that open a web address (WhatsApp, Google Drive, an app store listing and so on) have the same switch under their form. **Dynamic** makes a short link to that address.
+
+A contact card (vCard), a Wi-Fi network and a calendar event are written into a static code itself, so for them **Dynamic** makes a [mobile page](/docs/help/pages-and-forms/create-a-page) from what you typed, and the code opens that page. Keep in mind:
+
+- anyone with the link can see the page, including a Wi-Fi password;
+- the phone needs a connection to load the page, and scanning a Wi-Fi page doesn't join the network by itself;
+- editing the form afterwards doesn't change the page. Use **Edit page**.
+
+Enterprise Wi-Fi stays static. For a menu, coupon, PDF, feedback form or link list, pick the page type under **Content type**.
 
 ## From your dashboard
 
