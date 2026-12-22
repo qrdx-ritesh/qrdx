@@ -811,6 +811,8 @@ export interface RoutingContext {
    * records the scan (after the response), so recording never delays the redirect.
    */
   variant?: string | null;
+  /** Set by resolveDestination when one of the code's rules chose the URL. */
+  ruleMatched?: boolean;
   /**
    * The precise location the scanner shared in the location step
    * (lib/scan-location): geofence rules use it instead of the network
@@ -871,6 +873,7 @@ export function resolveDestination(
         code.destinationUrl,
       )
     : { url: code.destinationUrl, rule: null, variant: null };
+  if (rule) context.ruleMatched = true;
   if (rule && variant) context.variant = scanVariantKey(rule.id, variant.id);
   return finalizeUrl(url, {
     utm,

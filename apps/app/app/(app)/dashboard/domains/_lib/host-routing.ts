@@ -103,7 +103,7 @@ const lookupCustomHost = cachedLookup(async (hostname) => {
  * the host itself. Its own query, so the host lookup every short link waits
  * on never reads the column.
  */
-const lookupAppLinks = cachedLookup(async (domainId) => {
+export const lookupAppLinks = cachedLookup(async (domainId) => {
   const [row] = await db
     .select({ appLinks: customDomain.appLinks })
     .from(customDomain)

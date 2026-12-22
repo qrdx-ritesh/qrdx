@@ -9967,6 +9967,10 @@
           "packageNamesHint": "One per line, such as com.example.app.",
           "fingerprints": "SHA-256 certificate fingerprints",
           "fingerprintsHint": "One per line, from your app signing key (Google Play Console, App integrity). Every package above gets each one.",
+          "appStore": "App Store link",
+          "appStoreHint": "Optional. An iPhone or iPad without your app goes here instead of the code's destination.",
+          "playStore": "Google Play link",
+          "playStoreHint": "Optional. An Android phone without your app goes here instead of the code's destination.",
           "save": "Save app links",
           "saved": "App links saved. Phones pick them up when your app is installed or updated."
         }

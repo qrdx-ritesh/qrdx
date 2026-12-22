@@ -7,9 +7,11 @@ import {
 import { createRateLimiter, slidingWindow } from "@repo/rate-limit";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { after, type NextRequest } from "next/server";
+import { lookupAppLinks } from "@/app/(app)/dashboard/domains/_lib/host-routing";
 import { CUSTOM_DOMAIN_HEADER } from "@/app/(app)/dashboard/domains/_lib/hostname";
 import { countAgeGate } from "@/lib/age-gate/counts";
 import { ageGateUnavailablePage, asksUnavailable } from "@/lib/age-gate/screen";
+import { storeFallbackUrl } from "@/lib/app-links/shared";
 import { scanPagesIntlFor } from "@/lib/i18n/scan-pages";
 import { isLinkPreviewBot } from "@/lib/link-preview/bots";
 import { linkPreviewPage } from "@/lib/link-preview/page";
@@ -42,7 +44,12 @@ import {
 } from "@/lib/scan-location/server";
 import { locationStepPage } from "@/lib/scan-location/step-page";
 import { signLocationToken } from "@/lib/scan-location/token";
-import { createScanId, isRecordableVisit, recordScan } from "@/lib/scans";
+import {
+  createScanId,
+  isRecordableVisit,
+  parseUserAgent,
+  recordScan,
+} from "@/lib/scans";
 import { isValidSlug } from "@/lib/short-links";
 import { slugWhere } from "@/lib/slug-claims";
 import { type StatusPageKind, statusPage } from "./status-page";
@@ -174,6 +181,31 @@ function sharedOrigin(request: NextRequest): string {
     request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ||
     request.nextUrl.protocol.replace(/:$/, "");
   return `${protocol}://${host}`;
+}
+
+/**
+ * On a custom domain with app links, the store page for a phone that doesn't
+ * have the app (lib/app-links): it asked QRdx for the link, so nothing opened
+ * it. Only for people, and only phones pay the (cached) settings lookup.
+ * Null, also when the lookup fails: the destination.
+ */
+async function appStoreFallback(
+  request: NextRequest,
+  domainId: string,
+): Promise<string | null> {
+  if (!isRecordableVisit(request.headers)) return null;
+  const { os } = parseUserAgent(request.headers.get("user-agent") ?? "");
+  if (os !== "iOS" && os !== "Android") return null;
+  try {
+    const { pathname } = new URL(sharedLinkUrl(request, true));
+    return storeFallbackUrl(await lookupAppLinks(domainId), {
+      os,
+      path: pathname,
+    });
+  } catch (error) {
+    console.error("App store fallback failed:", error);
+    return null;
+  }
 }
 
 /** The destination's host without "www.", or null when it isn't a URL. */
@@ -394,6 +426,11 @@ export async function resolveShortLink(
     } catch (error) {
       console.error("Location step failed:", error);
     }
+  }
+  // A rule the owner wrote for this visitor wins over the domain's store link.
+  if (customDomainId && !routingContext.ruleMatched) {
+    destination =
+      (await appStoreFallback(request, customDomainId)) ?? destination;
   }
   return redirect(destination, status);
 }

@@ -9,8 +9,7 @@ If your company has its own iOS or Android app, a [custom domain](/docs/custom-d
 
 - **The app is installed and claims the link**: the phone opens your app directly with the link, without reaching QRdx. Your app decides what to show. That visit isn't counted as a scan, because QRdx never sees it.
 - **The app isn't installed, or doesn't claim that link**: the link opens in the browser and redirects to the code's destination as always, and the scan is counted.
-
-QRdx doesn't send people without the app to the App Store or Google Play on its own. To do that, point the code at your store page.
+- **The app isn't installed and you added a store link**: a phone goes to your app's page on the App Store or Google Play instead. The scan is still counted. Computers go to the destination.
 
 Your app has to declare the domain too: the Associated Domains entitlement (`applinks:go.yourbrand.com`) on iOS, and an intent filter with `android:autoVerify="true"` for the domain on Android. Without that, the files alone change nothing.
 
@@ -22,8 +21,22 @@ In **Settings → Custom domains**, open **App links** on a verified domain (own
 - **Paths to open in the app**: one per line, `*` matches anything, such as `/menu-*`. Left empty, the app claims every short link on the domain, but not hosted pages (`/p/…`).
 - **Android package names**: one per line, such as `com.yourbrand.app`.
 - **SHA-256 certificate fingerprints**: one per line, from your app signing key (in Google Play Console under App integrity). Every package gets each fingerprint.
+- **App Store link** (optional, needs an Apple app ID): your app's page, such as `https://apps.apple.com/app/id123456789`.
+- **Google Play link** (optional, needs a package name): `https://play.google.com/store/apps/details?id=com.yourbrand.app`.
 
 A file for a platform with nothing set answers 404. qrdx.dev itself never serves these files.
+
+## When the store link is used
+
+A store link replaces the destination for every redirect code opened on the domain, so add one only if that is what you want. These cases keep the usual behaviour:
+
+- Hosted pages (menus, contact cards and so on) still open the page.
+- A code whose own routing rule matches the visitor goes where the rule says.
+- The App Store link follows **Paths to open in the app**: other links go to the destination. Android apps declare their paths themselves, which QRdx can't see, so the Google Play link applies to every short link on the domain.
+- Codes that ask for the visitor's precise location show that step and continue to the destination.
+- Right after someone enters a code's password or answers its age question, they go to the destination. Later scans from the same phone follow the store link.
+
+QRdx can't tell whether the app is installed. It only knows that the phone asked for the link instead of opening the app, which also happens in some in-app browsers, or when someone has chosen to open your links in the browser. Those people reach the store page too, where the store shows an Open button. An iPad that identifies itself as a Mac is treated as a computer.
 
 ## Limits
 

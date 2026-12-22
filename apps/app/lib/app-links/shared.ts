@@ -5,7 +5,9 @@
 //
 // What it does: a phone with one of these apps installed opens the app when
 // someone taps or scans a claimed link, without asking QRdx; without the
-// app, the link opens in the browser and redirects as always.
+// app, the link opens in the browser and redirects as always, or, when the
+// owner added a store link (`stores`), sends the phone to the app's store page
+// (app/q/[slug]/resolve.ts).
 
 import { z } from "zod";
 
@@ -45,6 +47,50 @@ const fingerprintSchema = z
     }
     return normalized;
   });
+
+const MAX_STORE_URL_LENGTH = 500;
+
+/** An https URL on exactly this host, without a port or credentials. */
+function storeUrl(value: string, host: string): URL | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" &&
+      url.hostname === host &&
+      !(url.port || url.username || url.password)
+      ? url
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A store link field: empty is null, anything else must pass `accepts`. */
+const storeSchema = (accepts: (value: string) => URL | null, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(MAX_STORE_URL_LENGTH)
+    .nullable()
+    .transform((value, ctx) => {
+      if (!value) return null;
+      const url = accepts(value);
+      if (url) return url.href;
+      ctx.addIssue({ code: "custom", message });
+      return z.NEVER;
+    });
+
+const appStoreSchema = storeSchema((value) => {
+  const url = storeUrl(value, "apps.apple.com");
+  return url && /\/id\d+$/.test(url.pathname) ? url : null;
+}, "App Store links look like https://apps.apple.com/app/id123456789");
+
+const playStoreSchema = storeSchema((value) => {
+  const url = storeUrl(value, "play.google.com");
+  return url?.pathname === "/store/apps/details" &&
+    ANDROID_PACKAGE.test(url.searchParams.get("id") ?? "")
+    ? url
+    : null;
+}, "Google Play links look like https://play.google.com/store/apps/details?id=com.example.app");
 
 export const appLinksSchema = z
   .object({
@@ -87,8 +133,29 @@ export const appLinksSchema = z
         }),
       )
       .max(MAX_APPS),
+    /** Where a phone without the app goes; absent or null: the destination. */
+    stores: z
+      .object({ appStore: appStoreSchema, playStore: playStoreSchema })
+      .strict()
+      .optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value, ctx) => {
+    if (value.stores?.appStore && !value.ios?.appIds.length) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["stores", "appStore"],
+        message: "Add an Apple app ID to use an App Store link",
+      });
+    }
+    if (value.stores?.playStore && value.android.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["stores", "playStore"],
+        message: "Add an Android package name to use a Google Play link",
+      });
+    }
+  });
 
 export type AppLinks = z.output<typeof appLinksSchema>;
 export type AppLinksInput = z.input<typeof appLinksSchema>;
@@ -109,7 +176,12 @@ export function normalizeAppLinks(
     packageName: app.packageName,
     fingerprints: [...new Set(app.fingerprints)],
   }));
-  return ios || android.length > 0 ? { ios, android } : null;
+  if (!(ios || android.length > 0)) return null;
+  const appStore = (ios && value.stores?.appStore) || null;
+  const playStore = (android.length > 0 && value.stores?.playStore) || null;
+  return appStore || playStore
+    ? { ios, android, stores: { appStore, playStore } }
+    : { ios, android };
 }
 
 /** The stored column, or null when it's empty or broken (never throws). */
@@ -123,6 +195,53 @@ export function parseAppLinks(value: unknown): AppLinks | null {
  * the hosted pages, shared stats or the endpoints pages call.
  */
 const DEFAULT_EXCLUDED = ["/p/*", "/stats/*", "/api/*", "/.well-known/*"];
+
+/**
+ * Whether a path matches an Apple path pattern (`*`: any run of characters,
+ * `?`: any one). Walks both once per `*`, so no pattern can make it slow the
+ * way a generated regular expression could.
+ */
+function matchesPath(pattern: string, path: string): boolean {
+  let p = 0;
+  let i = 0;
+  let star = -1;
+  let resume = 0;
+  while (i < path.length) {
+    if (pattern[p] === "*") {
+      star = p++;
+      resume = i;
+    } else if (pattern[p] === "?" || pattern[p] === path[i]) {
+      p++;
+      i++;
+    } else if (star >= 0) {
+      p = star + 1;
+      i = ++resume;
+    } else {
+      return false;
+    }
+  }
+  while (pattern[p] === "*") p++;
+  return p === pattern.length;
+}
+
+/**
+ * The store page for a visitor who reached QRdx on this link, so the app
+ * didn't open it; null: send them to the destination. iOS follows the paths
+ * the app claims. Android apps declare their own paths, which QRdx can't
+ * see, so every link counts.
+ */
+export function storeFallbackUrl(
+  links: AppLinks | null,
+  { os, path }: { os: string | null; path: string },
+): string | null {
+  if (os === "Android") return links?.stores?.playStore ?? null;
+  if (os !== "iOS" || !links?.ios) return null;
+  const { paths } = links.ios;
+  if (paths.length > 0 && !paths.some((entry) => matchesPath(entry, path))) {
+    return null;
+  }
+  return links.stores?.appStore ?? null;
+}
 
 /** /.well-known/apple-app-site-association, or null when no iOS app is set. */
 export function appleAppSiteAssociation(links: AppLinks | null) {

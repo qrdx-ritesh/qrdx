@@ -2,6 +2,7 @@
 
 import { toast } from "@repo/design-system";
 import { Button } from "@repo/design-system/components/ui/button";
+import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import { useTranslations } from "next-intl";
@@ -22,6 +23,8 @@ interface Draft {
   paths: string;
   packages: string;
   fingerprints: string;
+  appStore: string;
+  playStore: string;
 }
 
 function toDraft(links: AppLinks | null): Draft {
@@ -32,6 +35,8 @@ function toDraft(links: AppLinks | null): Draft {
     fingerprints: [
       ...new Set(links?.android.flatMap((app) => app.fingerprints) ?? []),
     ].join("\n"),
+    appStore: links?.stores?.appStore ?? "",
+    playStore: links?.stores?.playStore ?? "",
   };
 }
 
@@ -45,6 +50,10 @@ function fromDraft(draft: Draft) {
       packageName,
       fingerprints,
     })),
+    stores: {
+      appStore: draft.appStore.trim() || null,
+      playStore: draft.playStore.trim() || null,
+    },
   };
 }
 
@@ -109,6 +118,31 @@ export function AppLinksSection({
     </div>
   );
 
+  const storeField = (
+    key: "appStore" | "playStore",
+    label: string,
+    hint: string,
+    placeholder: string,
+  ) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`${id}-${key}`}>{label}</Label>
+      <Input
+        aria-describedby={`${id}-${key}-hint`}
+        className="qs-mono text-xs"
+        disabled={isPending}
+        id={`${id}-${key}`}
+        onChange={(event) => set({ [key]: event.target.value })}
+        placeholder={placeholder}
+        spellCheck={false}
+        type="url"
+        value={draft[key]}
+      />
+      <p className="text-muted-foreground text-xs" id={`${id}-${key}-hint`}>
+        {hint}
+      </p>
+    </div>
+  );
+
   const on = Boolean(domain.appLinks);
   return (
     <div className="border-t pt-4">
@@ -150,6 +184,12 @@ export function AppLinksSection({
                 "ABCDE12345.com.example.app",
               )}
               {field("paths", t("paths"), t("pathsHint"), "/menu-*")}
+              {storeField(
+                "appStore",
+                t("appStore"),
+                t("appStoreHint"),
+                "https://apps.apple.com/app/id123456789",
+              )}
             </div>
             <div className="space-y-4">
               <p className="text-sm font-medium">Android</p>
@@ -164,6 +204,12 @@ export function AppLinksSection({
                 t("fingerprints"),
                 t("fingerprintsHint"),
                 "14:6D:E9:83:…",
+              )}
+              {storeField(
+                "playStore",
+                t("playStore"),
+                t("playStoreHint"),
+                "https://play.google.com/store/apps/details?id=com.example.app",
               )}
             </div>
           </div>
