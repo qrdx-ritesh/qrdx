@@ -12,6 +12,7 @@ import {
 } from "@/components/landing/editor/fields";
 import type { BlockEditorProps } from "../registry";
 import type { ContactProps } from "./contact";
+import { ContactShareAssets } from "./contact-share-assets";
 
 type Phone = ContactProps["phones"][number];
 type Email = ContactProps["emails"][number];
@@ -22,6 +23,7 @@ const EMAIL_KINDS = ["work", "home", "other"] as const;
 export function ContactEditor({
   value,
   onChange,
+  context,
 }: BlockEditorProps<ContactProps>) {
   const t = useTranslations("app.dashboard.pages.blockEditors.contactEditor");
   const phoneOptions = PHONE_KINDS.map((kind) => ({
@@ -213,6 +215,17 @@ export function ContactEditor({
         checked={value.showShare}
         label={t("shareButton")}
         onChange={(showShare) => set({ showShare })}
+      />
+      <SwitchField
+        checked={value.exchange}
+        hint={t("exchangeHint")}
+        label={t("exchangeButton")}
+        onChange={(exchange) => set({ exchange })}
+      />
+      <ContactShareAssets
+        contact={value}
+        shareUrl={context.shareUrl ?? null}
+        theme={context.theme}
       />
     </div>
   );

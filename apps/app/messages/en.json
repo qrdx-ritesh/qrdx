@@ -1673,6 +1673,25 @@
         "decline": "Decline",
         "accept": "Accept",
         "cookieSettings": "Cookie settings"
+      },
+      "wallet": {
+        "apple": "Add to Apple Wallet",
+        "google": "Add to Google Wallet"
+      },
+      "exchange": {
+        "button": "Share your contact",
+        "title": "Share your contact with {name}",
+        "titleNoName": "Share your contact",
+        "note": "Your details go to the owner of this card.",
+        "thanks": "Thank you! Your contact has been sent.",
+        "close": "Close",
+        "fields": {
+          "name": "Name",
+          "email": "Email",
+          "phone": "Phone",
+          "company": "Company",
+          "note": "Note"
+        }
       }
     }
   },
@@ -8974,7 +8993,20 @@
               "other": "Other"
             },
             "phoneN": "Phone {n}",
-            "emailN": "Email {n}"
+            "emailN": "Email {n}",
+            "exchangeButton": "Contact exchange",
+            "exchangeHint": "Visitors can send you their own details. They arrive in this page's responses and count towards your response limit.",
+            "shareAssets": {
+              "title": "Email signature and video background",
+              "hint": "Both carry this page's QR code. The background is a 1920×1080 PNG for video calls.",
+              "copySignature": "Copy signature",
+              "copyHtml": "Copy HTML",
+              "downloadBackground": "Download background",
+              "saveMyContact": "Save my contact",
+              "noCode": "Add a QR code to this page to make an email signature and video background.",
+              "copied": "Copied.",
+              "failed": "That didn't work in this browser. Try Copy HTML."
+            }
           },
           "couponEditor": {
             "buttonOptional": "Button (optional)",

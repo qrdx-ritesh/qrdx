@@ -1270,6 +1270,25 @@
         "decline": "拒否",
         "accept": "同意する",
         "cookieSettings": "Cookie設定"
+      },
+      "wallet": {
+        "apple": "Apple Wallet に追加",
+        "google": "Google Wallet に追加"
+      },
+      "exchange": {
+        "button": "連絡先を共有",
+        "title": "{name}さんに連絡先を共有",
+        "titleNoName": "連絡先を共有",
+        "note": "入力した情報はこのカードの持ち主に送られます。",
+        "thanks": "ありがとうございます。連絡先を送信しました。",
+        "close": "閉じる",
+        "fields": {
+          "name": "名前",
+          "email": "メール",
+          "phone": "電話番号",
+          "company": "会社名",
+          "note": "メモ"
+        }
       }
     }
   },

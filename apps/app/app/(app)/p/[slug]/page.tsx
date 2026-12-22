@@ -13,6 +13,7 @@ import { LandingRender } from "@/components/landing/render";
 import { hostedPageCss } from "@/ee/white-label/access";
 import { AGE_GATE_PASS_PARAM, verifyAgeGatePass } from "@/lib/age-gate/pass";
 import { parseAgeGate } from "@/lib/age-gate/shared";
+import { isFeatureAvailable } from "@/lib/feature-availability";
 import { negotiateLocale } from "@/lib/i18n/accept-language";
 import { requestAppLocale } from "@/lib/i18n/request-locale";
 import { scanPagesIntl } from "@/lib/i18n/scan-pages";
@@ -188,6 +189,13 @@ export default async function LandingPage({ params, searchParams }: Props) {
     pageId: page.page.id,
     qrCodeId: page.code.id,
     userAgent: requestHeaders.get("user-agent"),
+    wallet:
+      isFeatureAvailable("appleWallet") || isFeatureAvailable("googleWallet")
+        ? {
+            apple: isFeatureAvailable("appleWallet"),
+            google: isFeatureAvailable("googleWallet"),
+          }
+        : undefined,
   };
 
   // Business with the licence (ee/white-label); on a downgrade, or on a

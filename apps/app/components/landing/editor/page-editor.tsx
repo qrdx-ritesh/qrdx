@@ -610,6 +610,7 @@ export function PageEditor({
     pageId: page.id,
     storageEnabled,
     customDomain: code?.customDomain ?? null,
+    shareUrl: code?.shortLink ?? null,
   };
 
   const css = previewCss.css;

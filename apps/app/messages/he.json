@@ -1270,6 +1270,25 @@
         "decline": "לדחות",
         "accept": "לאשר",
         "cookieSettings": "הגדרות עוגיות"
+      },
+      "wallet": {
+        "apple": "הוספה ל-Apple Wallet",
+        "google": "הוספה ל-Google Wallet"
+      },
+      "exchange": {
+        "button": "שתפו את פרטי הקשר שלכם",
+        "title": "שתפו את פרטי הקשר שלכם עם {name}",
+        "titleNoName": "שתפו את פרטי הקשר שלכם",
+        "note": "הפרטים שלכם יישלחו לבעל הכרטיס.",
+        "thanks": "תודה! פרטי הקשר שלכם נשלחו.",
+        "close": "סגירה",
+        "fields": {
+          "name": "שם",
+          "email": "אימייל",
+          "phone": "טלפון",
+          "company": "חברה",
+          "note": "הערה"
+        }
       }
     }
   },

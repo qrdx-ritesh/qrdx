@@ -1270,6 +1270,25 @@
         "decline": "Reddet",
         "accept": "Kabul et",
         "cookieSettings": "Çerez ayarları"
+      },
+      "wallet": {
+        "apple": "Apple Wallet'a ekle",
+        "google": "Google Wallet'a ekle"
+      },
+      "exchange": {
+        "button": "İletişim bilgilerinizi paylaşın",
+        "title": "{name} ile iletişim bilgilerinizi paylaşın",
+        "titleNoName": "İletişim bilgilerinizi paylaşın",
+        "note": "Bilgileriniz bu kartın sahibine gönderilir.",
+        "thanks": "Teşekkürler! İletişim bilgileriniz gönderildi.",
+        "close": "Kapat",
+        "fields": {
+          "name": "Ad",
+          "email": "E-posta",
+          "phone": "Telefon",
+          "company": "Şirket",
+          "note": "Not"
+        }
       }
     }
   },

@@ -11,6 +11,7 @@ import {
   mutedTextClass,
 } from "@/components/landing/block-kit";
 import { LpHeading } from "@/components/landing/heading";
+import { WalletButtons } from "@/components/landing/wallet-buttons";
 import { type BlockRenderProps, registerBlock } from "../registry";
 import { Barcode } from "./coupon-barcode";
 import { CopyButton } from "./coupon-copy";
@@ -52,6 +53,7 @@ export function CouponBlock({
   context,
 }: BlockRenderProps<CouponProps>) {
   const t = useTranslations("scanPages.hosted.coupon");
+  const wallet = useTranslations("scanPages.hosted.wallet");
   const locale = useLocale();
   const status = couponStatus(props);
   const label = status.label && validityLabel(props, status, t, locale);
@@ -146,6 +148,14 @@ export function CouponBlock({
                   ? t("notYet")
                   : undefined
             }
+          />
+        )}
+
+        {status.state !== "expired" && (
+          <WalletButtons
+            blockId={id}
+            context={context}
+            text={{ apple: wallet("apple"), google: wallet("google") }}
           />
         )}
 

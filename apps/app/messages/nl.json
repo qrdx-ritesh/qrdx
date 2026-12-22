@@ -1270,6 +1270,25 @@
         "decline": "Weigeren",
         "accept": "Accepteren",
         "cookieSettings": "Cookie-instellingen"
+      },
+      "wallet": {
+        "apple": "Toevoegen aan Apple Wallet",
+        "google": "Toevoegen aan Google Wallet"
+      },
+      "exchange": {
+        "button": "Deel je contactgegevens",
+        "title": "Deel je contactgegevens met {name}",
+        "titleNoName": "Deel je contactgegevens",
+        "note": "Je gegevens gaan naar de eigenaar van deze kaart.",
+        "thanks": "Bedankt! Je contactgegevens zijn verzonden.",
+        "close": "Sluiten",
+        "fields": {
+          "name": "Naam",
+          "email": "E-mail",
+          "phone": "Telefoon",
+          "company": "Bedrijf",
+          "note": "Notitie"
+        }
       }
     }
   },

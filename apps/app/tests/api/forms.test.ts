@@ -714,3 +714,33 @@ describe("CSV export of a page's responses", () => {
     expect((await response.text()).trimEnd().split("\r\n")).toHaveLength(2);
   });
 });
+
+describe("two-way contact exchange", () => {
+  const card = (exchange: boolean) => ({
+    id: "card",
+    type: "contact",
+    props: { firstName: "Asha", exchange },
+  });
+  const details = {
+    block: "card",
+    answers: { name: "Ravi", email: "ravi@example.com" },
+  };
+
+  it("stores a visitor's details and emits form.submitted", async () => {
+    page("page_card", {}, [card(true)]);
+    pageCode("page_card");
+    expect((await submit("page_card", details)).status).toBe(201);
+    expect(fakeDb.rows("formResponse")[0]).toMatchObject({
+      pageId: "page_card",
+      data: { block: "card" },
+    });
+    expect(state.emitted).toHaveLength(1);
+  });
+
+  it("is 404 while the card has exchange off", async () => {
+    page("page_card", {}, [card(false)]);
+    pageCode("page_card");
+    expect((await submit("page_card", details)).status).toBe(404);
+    expect(fakeDb.rows("formResponse")).toHaveLength(0);
+  });
+});

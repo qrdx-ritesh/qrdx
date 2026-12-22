@@ -1270,6 +1270,25 @@
         "decline": "Rifiuta",
         "accept": "Accetta",
         "cookieSettings": "Impostazioni cookie"
+      },
+      "wallet": {
+        "apple": "Aggiungi ad Apple Wallet",
+        "google": "Aggiungi a Google Wallet"
+      },
+      "exchange": {
+        "button": "Condividi il tuo contatto",
+        "title": "Condividi il tuo contatto con {name}",
+        "titleNoName": "Condividi il tuo contatto",
+        "note": "I tuoi dati vanno al proprietario di questo biglietto.",
+        "thanks": "Grazie! Il tuo contatto è stato inviato.",
+        "close": "Chiudi",
+        "fields": {
+          "name": "Nome",
+          "email": "Email",
+          "phone": "Telefono",
+          "company": "Azienda",
+          "note": "Nota"
+        }
       }
     }
   },

@@ -1270,6 +1270,25 @@
         "decline": "Rechazar",
         "accept": "Aceptar",
         "cookieSettings": "Ajustes de cookies"
+      },
+      "wallet": {
+        "apple": "Añadir a Apple Wallet",
+        "google": "Añadir a Google Wallet"
+      },
+      "exchange": {
+        "button": "Comparte tu contacto",
+        "title": "Comparte tu contacto con {name}",
+        "titleNoName": "Comparte tu contacto",
+        "note": "Tus datos se envían al propietario de esta tarjeta.",
+        "thanks": "¡Gracias! Tu contacto se ha enviado.",
+        "close": "Cerrar",
+        "fields": {
+          "name": "Nombre",
+          "email": "Correo",
+          "phone": "Teléfono",
+          "company": "Empresa",
+          "note": "Nota"
+        }
       }
     }
   },

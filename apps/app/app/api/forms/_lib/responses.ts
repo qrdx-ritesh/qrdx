@@ -27,6 +27,7 @@ import {
   type FormResponseData,
   formResponseDataSchema,
 } from "@/lib/landing/blocks/form-fields";
+import { responseFields, responseForms } from "@/lib/landing/contact-exchange";
 import { can } from "@/lib/permissions";
 import { assertCan } from "@/lib/permissions-server";
 import { getPlanForScope, getPlanLimits, type Plan } from "@/lib/plans";
@@ -184,12 +185,11 @@ export async function loadLiveForm(
   const parsed = parseLandingPageContent(page.content, { mode: "read" });
   if (!parsed.success) return null;
   const block = parsed.data.blocks.find(
-    (candidate) =>
-      candidate.id === blockId &&
-      candidate.type === "form" &&
-      !candidate.hidden,
+    (candidate) => candidate.id === blockId && !candidate.hidden,
   );
-  if (!block) return null;
+  // A form block, or a contact card with contact exchange on.
+  const fields = block && responseFields(block);
+  if (!fields) return null;
 
   const attributed =
     codes.find((row) => row.code.id === qrCodeId) ??
@@ -199,7 +199,7 @@ export async function loadLiveForm(
     pageTitle: page.title,
     userId: page.userId,
     organizationId: page.organizationId,
-    fields: (block.props as { fields: FormField[] }).fields,
+    fields,
     code: attributed
       ? { id: attributed.code.id, slug: attributed.code.slug }
       : null,
@@ -301,17 +301,7 @@ export async function getInboxPage(
     id: row.id,
     userId: row.userId,
     title: row.title,
-    forms: blocks
-      .filter((block) => block.type === "form")
-      .map((block, index) => {
-        const props = block.props as { title?: string; fields: FormField[] };
-        return {
-          id: block.id,
-          title: props.title || `Form ${index + 1}`,
-          hidden: Boolean(block.hidden),
-          fields: props.fields,
-        };
-      }),
+    forms: responseForms(blocks),
     coupons: blocks
       .filter((block) => block.type === "coupon")
       .map((block) => {

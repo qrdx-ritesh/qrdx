@@ -31,9 +31,13 @@ import {
 } from "@/components/landing/block-kit";
 import { LpHeading } from "@/components/landing/heading";
 import { ShareButton } from "@/components/landing/share-button";
+import { WalletButtons } from "@/components/landing/wallet-buttons";
+import { CONTACT_EXCHANGE_FIELDS } from "@/lib/landing/contact-exchange";
 import { landingUrlSchema } from "@/types/landing";
 import { type BlockRenderProps, registerBlock } from "../registry";
 import { ContactEditor } from "./contact-editor";
+import { ContactExchange } from "./contact-exchange-dialog";
+import { formClientText } from "./form-client-text";
 
 export const PHONE_TYPES = ["mobile", "work", "home", "fax", "other"] as const;
 export const EMAIL_TYPES = ["work", "home", "other"] as const;
@@ -74,6 +78,8 @@ export const contactSchema = z.object({
   /** "Save contact" downloads a .vcf (vCard) of these details */
   showSave: z.boolean().default(true),
   showShare: z.boolean().default(true),
+  /** "Share your contact": visitors send their own details back */
+  exchange: z.boolean().default(false),
 });
 
 export type ContactProps = z.output<typeof contactSchema>;
@@ -151,8 +157,11 @@ function DetailRow({
   );
 }
 
+type ExchangeFieldId = "name" | "email" | "phone" | "company" | "note";
+
 function ContactBlock({ id, props, context }: BlockRenderProps<ContactProps>) {
   const t = useTranslations("scanPages.hosted");
+  const formT = useTranslations("scanPages.hosted.form");
   const name = [props.firstName, props.lastName].filter(Boolean).join(" ");
   const role = [props.jobTitle, props.company].filter(Boolean).join(" · ");
   const addressLines = formatAddress(props.address);
@@ -280,7 +289,10 @@ function ContactBlock({ id, props, context }: BlockRenderProps<ContactProps>) {
         </div>
       )}
 
-      {(props.showSave || props.showShare) && (
+      {(props.showSave ||
+        props.showShare ||
+        props.exchange ||
+        context.wallet) && (
         <div className="grid gap-2">
           {props.showSave && (
             <a
@@ -305,6 +317,36 @@ function ContactBlock({ id, props, context }: BlockRenderProps<ContactProps>) {
                 copyThisLink: t("copyThisLink"),
               }}
               title={name || props.company || t("contact.contact")}
+            />
+          )}
+          <WalletButtons
+            blockId={id}
+            context={context}
+            text={{ apple: t("wallet.apple"), google: t("wallet.google") }}
+          />
+          {props.exchange && (
+            <ContactExchange
+              blockId={id}
+              demo={context.demo}
+              fields={CONTACT_EXCHANGE_FIELDS.map((field) => ({
+                ...field,
+                label: t(`exchange.fields.${field.id as ExchangeFieldId}`),
+              }))}
+              formText={formClientText(formT)}
+              live={context.mode === "live"}
+              pageId={context.pageId}
+              qrCodeId={context.qrCodeId}
+              shapeClassName={buttonShapeClass(context.theme)}
+              text={{
+                button: t("exchange.button"),
+                title: name
+                  ? t("exchange.title", { name })
+                  : t("exchange.titleNoName"),
+                note: t("exchange.note"),
+                send: formT("send"),
+                thanks: t("exchange.thanks"),
+                close: t("exchange.close"),
+              }}
             />
           )}
         </div>

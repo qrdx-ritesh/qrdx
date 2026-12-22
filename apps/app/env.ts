@@ -183,6 +183,16 @@ export const env = validateTogether(() =>
 
       // Cloudflare Turnstile verification (pairs with NEXT_PUBLIC_TURNSTILE_SITE_KEY)
       TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
+      // "Add to Wallet" on hosted pages (lib/wallet)
+      APPLE_WALLET_PASS_TYPE_ID: z.string().min(1).optional(),
+      APPLE_WALLET_TEAM_ID: z.string().min(1).optional(),
+      APPLE_WALLET_CERTIFICATE: z.string().min(1).optional(),
+      APPLE_WALLET_PRIVATE_KEY: z.string().min(1).optional(),
+      APPLE_WALLET_KEY_PASSPHRASE: z.string().min(1).optional(),
+      APPLE_WALLET_WWDR_CERTIFICATE: z.string().min(1).optional(),
+      GOOGLE_WALLET_ISSUER_ID: z.string().min(1).optional(),
+      GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL: z.string().min(1).optional(),
+      GOOGLE_WALLET_PRIVATE_KEY: z.string().min(1).optional(),
 
       // Vercel Cron sends `Authorization: Bearer <CRON_SECRET>` (webhook retries, digests)
       CRON_SECRET: z.string().min(16).optional(),
@@ -375,6 +385,16 @@ export const env = validateTogether(() =>
       SAFETY_RECHECK_BATCH: process.env.SAFETY_RECHECK_BATCH,
       GSC_SERVICE_ACCOUNT_JSON: process.env.GSC_SERVICE_ACCOUNT_JSON,
       TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
+      APPLE_WALLET_PASS_TYPE_ID: process.env.APPLE_WALLET_PASS_TYPE_ID,
+      APPLE_WALLET_TEAM_ID: process.env.APPLE_WALLET_TEAM_ID,
+      APPLE_WALLET_CERTIFICATE: process.env.APPLE_WALLET_CERTIFICATE,
+      APPLE_WALLET_PRIVATE_KEY: process.env.APPLE_WALLET_PRIVATE_KEY,
+      APPLE_WALLET_KEY_PASSPHRASE: process.env.APPLE_WALLET_KEY_PASSPHRASE,
+      APPLE_WALLET_WWDR_CERTIFICATE: process.env.APPLE_WALLET_WWDR_CERTIFICATE,
+      GOOGLE_WALLET_ISSUER_ID: process.env.GOOGLE_WALLET_ISSUER_ID,
+      GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL:
+        process.env.GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL,
+      GOOGLE_WALLET_PRIVATE_KEY: process.env.GOOGLE_WALLET_PRIVATE_KEY,
       CRON_SECRET: process.env.CRON_SECRET,
       CSP_REPORT_ONLY: process.env.CSP_REPORT_ONLY,
       CSP_HTTPS: process.env.CSP_HTTPS,

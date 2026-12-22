@@ -1270,6 +1270,25 @@
         "decline": "رفض",
         "accept": "قبول",
         "cookieSettings": "إعدادات الكوكيز"
+      },
+      "wallet": {
+        "apple": "إضافة إلى Apple Wallet",
+        "google": "إضافة إلى Google Wallet"
+      },
+      "exchange": {
+        "button": "شارك جهة اتصالك",
+        "title": "شارك جهة اتصالك مع {name}",
+        "titleNoName": "شارك جهة اتصالك",
+        "note": "ستصل بياناتك إلى صاحب هذه البطاقة.",
+        "thanks": "شكرًا لك! تم إرسال جهة اتصالك.",
+        "close": "إغلاق",
+        "fields": {
+          "name": "الاسم",
+          "email": "البريد الإلكتروني",
+          "phone": "الهاتف",
+          "company": "الشركة",
+          "note": "ملاحظة"
+        }
       }
     }
   },

@@ -53,6 +53,8 @@ export interface BlockRenderContext {
   pageId: string | null;
   /** Code the visitor scanned, when known (for landing_event / form_response) */
   qrCodeId: string | null;
+  /** Wallets this deployment can make passes for; live hosted pages only */
+  wallet?: { apple: boolean; google: boolean };
   /** Visitor's user agent on live pages (device-aware blocks such as app links) */
   userAgent?: string | null;
   /**
@@ -85,6 +87,8 @@ export interface BlockRenderProps<P extends BlockProps = BlockProps> {
 export interface BlockEditorContext {
   theme: LandingTheme;
   pageId: string | null;
+  /** The page's short link, once a code opens it */
+  shareUrl?: string | null;
   /** File uploads are available (lib/storage isStorageConfigured) */
   storageEnabled: boolean;
   /**

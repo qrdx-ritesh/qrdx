@@ -1270,6 +1270,25 @@
         "decline": "거부",
         "accept": "동의",
         "cookieSettings": "쿠키 설정"
+      },
+      "wallet": {
+        "apple": "Apple Wallet에 추가",
+        "google": "Google Wallet에 추가"
+      },
+      "exchange": {
+        "button": "내 연락처 공유",
+        "title": "{name}님에게 내 연락처 공유",
+        "titleNoName": "내 연락처 공유",
+        "note": "입력한 정보는 이 카드의 소유자에게 전달됩니다.",
+        "thanks": "감사합니다! 연락처를 보냈습니다.",
+        "close": "닫기",
+        "fields": {
+          "name": "이름",
+          "email": "이메일",
+          "phone": "전화번호",
+          "company": "회사",
+          "note": "메모"
+        }
       }
     }
   },

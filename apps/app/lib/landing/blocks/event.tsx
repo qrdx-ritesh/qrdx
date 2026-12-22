@@ -18,6 +18,7 @@ import {
   surfaceClass,
 } from "@/components/landing/block-kit";
 import { LpHeading } from "@/components/landing/heading";
+import { WalletButtons } from "@/components/landing/wallet-buttons";
 import { type BlockRenderProps, registerBlock } from "../registry";
 import {
   buildIcs,
@@ -62,6 +63,7 @@ export function EventBlock({
   context,
 }: BlockRenderProps<EventProps>) {
   const t = useTranslations("scanPages.hosted.event");
+  const wallet = useTranslations("scanPages.hosted.wallet");
   const locale = useLocale();
   const calendar = toCalendarEvent(props);
   const display = formatEventDisplay(calendar, { locale, allDay: t("allDay") });
@@ -162,6 +164,13 @@ export function EventBlock({
           >
             {props.cta.label}
           </a>
+        )}
+        {!over && (
+          <WalletButtons
+            blockId={id}
+            context={context}
+            text={{ apple: wallet("apple"), google: wallet("google") }}
+          />
         )}
         {props.showCalendar && !over && (
           <details className="group">

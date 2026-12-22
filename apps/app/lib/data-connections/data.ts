@@ -34,10 +34,10 @@ import {
 import { keysetAfter, keysetOrder } from "@/lib/keyset-sql";
 import { parseLandingPageContent } from "@/lib/landing/blocks";
 import {
-  type FormField,
   formatAnswerValue,
   formResponseDataSchema,
 } from "@/lib/landing/blocks/form-fields";
+import { responseForms } from "@/lib/landing/contact-exchange";
 
 // What data-out syncs and exports read: a workspace's scans and form
 // responses, oldest first after a cursor. Nothing that identifies a visitor
@@ -224,20 +224,17 @@ type PageRow = {
 function toFormPage(row: PageRow): ScopedFormPage | null {
   const parsed = parseLandingPageContent(row.content, { mode: "read" });
   if (!parsed.success) return null;
-  const forms = parsed.data.blocks
-    .filter((block) => block.type === "form")
-    .map((block, index) => {
-      const props = block.props as { title?: string; fields: FormField[] };
-      return {
-        id: block.id,
-        title: props.title || `Form ${index + 1}`,
-        fields: props.fields.map((field) => ({
-          id: field.id,
-          label: field.label,
-          type: field.type,
-        })),
-      };
-    });
+  const forms = responseForms(parsed.data.blocks).map(
+    ({ id, title, fields }) => ({
+      id,
+      title,
+      fields: fields.map((field) => ({
+        id: field.id,
+        label: field.label,
+        type: field.type,
+      })),
+    }),
+  );
   return forms.length > 0 ? { id: row.id, title: row.title, forms } : null;
 }
 

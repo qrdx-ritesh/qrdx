@@ -12,8 +12,8 @@ import {
 import { LpHeading } from "@/components/landing/heading";
 import { type BlockRenderProps, registerBlock } from "../registry";
 import { FormClient } from "./form-client";
+import { formClientText } from "./form-client-text";
 import { FormEditor } from "./form-editor";
-import type { FormErrorText } from "./form-fields";
 import { formFieldsSchema } from "./form-fields";
 
 /** The defaults are QRdx's words; labels the owner typed are theirs. */
@@ -37,7 +37,6 @@ export type FormProps = z.output<typeof formSchema>;
 export function FormBlock({ id, props, context }: BlockRenderProps<FormProps>) {
   const t = useTranslations("scanPages.hosted.form");
   const titleId = `${id}-title`;
-  const errors = (key: keyof FormErrorText) => t.raw(`errors.${key}`) as string;
   return (
     <section
       aria-label={props.title ? undefined : t("form")}
@@ -79,33 +78,7 @@ export function FormBlock({ id, props, context }: BlockRenderProps<FormProps>) {
             ? t("thanks")
             : props.successMessage
         }
-        text={{
-          errors: {
-            required: errors("required"),
-            consentRequired: errors("consentRequired"),
-            enterText: errors("enterText"),
-            tooLong: errors("tooLong"),
-            email: errors("email"),
-            phone: errors("phone"),
-            stars: errors("stars"),
-            nps: errors("nps"),
-            choices: errors("choices"),
-            choice: errors("choice"),
-            invalid: errors("invalid"),
-          },
-          checkAnswer: t("checkAnswer"),
-          starsOf: t.raw("starsOf") as string,
-          sending: t("sending"),
-          answerOne: t("answerOne"),
-          preview: t("preview"),
-          securityCheck: t("securityCheck"),
-          tooMany: t("tooMany"),
-          couldntSend: t("couldntSend"),
-          offline: t("offline"),
-          demo: t("demo"),
-          honeypot: t("honeypot"),
-          closed: t("closed"),
-        }}
+        text={formClientText(t)}
       />
     </section>
   );

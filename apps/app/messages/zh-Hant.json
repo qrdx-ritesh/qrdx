@@ -1270,6 +1270,25 @@
         "decline": "拒絕",
         "accept": "接受",
         "cookieSettings": "Cookie 設定"
+      },
+      "wallet": {
+        "apple": "加入 Apple Wallet",
+        "google": "加入 Google Wallet"
+      },
+      "exchange": {
+        "button": "分享你的聯絡資料",
+        "title": "向 {name} 分享你的聯絡資料",
+        "titleNoName": "分享你的聯絡資料",
+        "note": "你的資料會傳送給這張名片的主人。",
+        "thanks": "謝謝！你的聯絡資料已傳送。",
+        "close": "關閉",
+        "fields": {
+          "name": "姓名",
+          "email": "電子郵件",
+          "phone": "電話",
+          "company": "公司",
+          "note": "備註"
+        }
       }
     }
   },

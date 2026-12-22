@@ -1270,6 +1270,25 @@
         "decline": "Tolak",
         "accept": "Setuju",
         "cookieSettings": "Pengaturan cookie"
+      },
+      "wallet": {
+        "apple": "Tambahkan ke Apple Wallet",
+        "google": "Tambahkan ke Google Wallet"
+      },
+      "exchange": {
+        "button": "Bagikan kontak Anda",
+        "title": "Bagikan kontak Anda dengan {name}",
+        "titleNoName": "Bagikan kontak Anda",
+        "note": "Data Anda dikirim ke pemilik kartu ini.",
+        "thanks": "Terima kasih! Kontak Anda sudah terkirim.",
+        "close": "Tutup",
+        "fields": {
+          "name": "Nama",
+          "email": "Email",
+          "phone": "Telepon",
+          "company": "Perusahaan",
+          "note": "Catatan"
+        }
       }
     }
   },

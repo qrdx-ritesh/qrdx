@@ -120,6 +120,12 @@ Click **Publish** (or press <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>S</kbd>) to pu
 
 **Save contact** downloads a vCard 3.0 file (`.vcf`) that phones open in their contacts app. It contains the name, company, job title, phones, emails, website, address, bio, the page's social profiles and the photo. A photo uploaded to QRdx storage is embedded in the file when it is 1 MB or smaller; larger photos, and photos linked from other sites, are included as a link, because QRdx never downloads images from other sites. **Share** opens the phone's share sheet, or copies the page link on computers. To put the card on an NFC card as well, see [NFC business cards](/docs/nfc#nfc-business-cards).
 
+**Contact exchange**, a switch on the contact card, adds **Share your contact**: the visitor sends their name and email, and optionally a phone number, company and note. They arrive in the page's [responses](/docs/forms-and-pages#responses), count towards the monthly response limit, and go to your webhooks and connected CRMs like any form response.
+
+The page editor also makes an **email signature** (a small table with your details and the page's QR code, to paste into your mail app) and a 1920×1080 **video call background** with your name, title and the code.
+
+Where the server has wallet keys, contact, event and coupon pages also offer **Add to Apple Wallet** and **Add to Google Wallet** (see [Self-hosting](/docs/self-hosting)). The pass keeps the details as they were when it was added.
+
 ## What visitors get
 
 - Fast, server-rendered pages built for phones. The only QRdx script on the page counts views and taps for your **Page activity** card; there is no product analytics and no support widget. Your own [tracking pixels](/docs/tracking-and-conversions#tracking-pixels-on-hosted-pages-pro) load only if you add them to the code.

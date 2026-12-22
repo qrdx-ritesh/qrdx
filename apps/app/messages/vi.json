@@ -1270,6 +1270,25 @@
         "decline": "Từ chối",
         "accept": "Chấp nhận",
         "cookieSettings": "Cài đặt cookie"
+      },
+      "wallet": {
+        "apple": "Thêm vào Apple Wallet",
+        "google": "Thêm vào Google Wallet"
+      },
+      "exchange": {
+        "button": "Chia sẻ liên hệ của bạn",
+        "title": "Chia sẻ liên hệ của bạn với {name}",
+        "titleNoName": "Chia sẻ liên hệ của bạn",
+        "note": "Thông tin của bạn được gửi đến chủ sở hữu danh thiếp này.",
+        "thanks": "Cảm ơn bạn! Liên hệ của bạn đã được gửi.",
+        "close": "Đóng",
+        "fields": {
+          "name": "Tên",
+          "email": "Email",
+          "phone": "Điện thoại",
+          "company": "Công ty",
+          "note": "Ghi chú"
+        }
       }
     }
   },

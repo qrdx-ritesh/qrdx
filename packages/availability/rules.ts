@@ -34,6 +34,9 @@ export const FEATURE_IDS = [
   "fileStorage",
   "email",
   "spamCheck",
+  // "Add to Wallet" on hosted contact, event and coupon pages
+  "appleWallet",
+  "googleWallet",
   "linkSafety",
   "scheduledJobs",
   "youtubeChannelPicker",
@@ -209,6 +212,24 @@ export const FEATURE_RULES: Record<FeatureId, FeatureRule> = {
   spamCheck: {
     name: "Form spam check (Turnstile)",
     requires: () => ["TURNSTILE_SECRET_KEY", "NEXT_PUBLIC_TURNSTILE_SITE_KEY"],
+  },
+  appleWallet: {
+    name: "Apple Wallet passes",
+    requires: () => [
+      "APPLE_WALLET_PASS_TYPE_ID",
+      "APPLE_WALLET_TEAM_ID",
+      "APPLE_WALLET_CERTIFICATE",
+      "APPLE_WALLET_PRIVATE_KEY",
+      "APPLE_WALLET_WWDR_CERTIFICATE",
+    ],
+  },
+  googleWallet: {
+    name: "Google Wallet passes",
+    requires: () => [
+      "GOOGLE_WALLET_ISSUER_ID",
+      "GOOGLE_WALLET_SERVICE_ACCOUNT_EMAIL",
+      "GOOGLE_WALLET_PRIVATE_KEY",
+    ],
   },
   linkSafety: {
     name: "Safe Browsing (Web Risk)",

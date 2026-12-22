@@ -1270,6 +1270,25 @@
         "decline": "Tolak",
         "accept": "Terima",
         "cookieSettings": "Tetapan kuki"
+      },
+      "wallet": {
+        "apple": "Tambah ke Apple Wallet",
+        "google": "Tambah ke Google Wallet"
+      },
+      "exchange": {
+        "button": "Kongsi maklumat hubungan anda",
+        "title": "Kongsi maklumat hubungan anda dengan {name}",
+        "titleNoName": "Kongsi maklumat hubungan anda",
+        "note": "Butiran anda dihantar kepada pemilik kad ini.",
+        "thanks": "Terima kasih! Maklumat hubungan anda telah dihantar.",
+        "close": "Tutup",
+        "fields": {
+          "name": "Nama",
+          "email": "E-mel",
+          "phone": "Telefon",
+          "company": "Syarikat",
+          "note": "Nota"
+        }
       }
     }
   },

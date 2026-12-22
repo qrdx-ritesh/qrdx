@@ -1270,6 +1270,25 @@
         "decline": "Odrzuć",
         "accept": "Akceptuj",
         "cookieSettings": "Ustawienia cookie"
+      },
+      "wallet": {
+        "apple": "Dodaj do Apple Wallet",
+        "google": "Dodaj do Google Wallet"
+      },
+      "exchange": {
+        "button": "Udostępnij swój kontakt",
+        "title": "Udostępnij swój kontakt: {name}",
+        "titleNoName": "Udostępnij swój kontakt",
+        "note": "Twoje dane trafią do właściciela tej wizytówki.",
+        "thanks": "Dziękujemy! Twój kontakt został wysłany.",
+        "close": "Zamknij",
+        "fields": {
+          "name": "Imię i nazwisko",
+          "email": "E-mail",
+          "phone": "Telefon",
+          "company": "Firma",
+          "note": "Notatka"
+        }
       }
     }
   },
