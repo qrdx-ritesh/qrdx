@@ -16,6 +16,8 @@ import { escapeHtml, reportAbuseUrl } from "@/lib/redirect/pages";
 import { scanDocument } from "@/lib/redirect/scan-page";
 import { getClientIp } from "@/lib/request-guards";
 import { isRecordableVisit } from "@/lib/scans";
+import { darkerShade, type GateBranding } from "./branding";
+import { gateBrandingForCode } from "./branding-server";
 import { countAgeGate } from "./counts";
 import { AGE_GATE_PASS_PARAM, createAgeGatePass } from "./pass";
 import { type AgeGate, parseAgeGate } from "./shared";
@@ -107,16 +109,31 @@ const SCREEN_CSS = `.qs-logo{display:block;width:auto;height:auto;max-width:180p
 [hidden]{display:none!important}`;
 
 interface Screen {
+  /** The workspace's default look on its custom domains (./branding.ts) */
+  branding?: GateBranding | null;
   status?: number;
   error?: "agreeMissing" | "tooManyAttempts";
 }
+
+/** The workspace's button color over the scan pages' blue. */
+function accentStyle(branding: GateBranding | null): string {
+  const accent = branding?.accentColor;
+  if (!accent) return "";
+  // body.qs outranks the sheet's own .qs, wherever the sheet sits.
+  return `<style>body.qs{--blue:${accent};--blue-h:${darkerShade(accent)}}</style>`;
+}
+
+const logoImage = (logo: string | null) =>
+  logo
+    ? `<img class="qs-logo" src="${escapeHtml(logo)}" alt="" referrerpolicy="no-referrer">`
+    : "";
 
 /** The gate's screen for one scan, in the scanner's language. */
 export function ageGatePage(
   code: Pick<RedirectCode, "slug">,
   gate: AgeGate,
   intl: ScanPagesIntl = ENGLISH_SCAN_PAGES,
-  { status = 200, error }: Screen = {},
+  { status = 200, error, branding = null }: Screen = {},
 ): Response {
   const { t, locale } = intl;
   const { age, notice } = gate;
@@ -176,15 +193,15 @@ export function ageGatePage(
     nonce && age
       ? `<script nonce="${nonce}">window.__qrdxGate=${scriptJson({ minimum: age.minimum, invalid: t("ageGate.birthDateInvalid") })};${BIRTH_DATE_SCRIPT}</script>`
       : "";
-  const logo = gate.logo
-    ? `<img class="qs-logo" src="${escapeHtml(gate.logo)}" alt="" referrerpolicy="no-referrer">`
-    : "";
+  // The code's own logo wins over the workspace's default.
+  const logoUrl = gate.logo ?? branding?.logo ?? null;
+  const logo = logoImage(logoUrl);
 
   const html = scanDocument({
     locale,
     title: escapeHtml(title),
     fontsOrigin: baseUrl.origin,
-    head: `<style>${SCREEN_CSS}</style>`,
+    head: `<style>${SCREEN_CSS}</style>${accentStyle(branding)}`,
     body: `<main class="qs-row qs-main"><div class="qs-in"><div class="qs-box">
 ${logo}<h1>${escapeHtml(title)}</h1>
 ${intro}
@@ -200,7 +217,7 @@ ${birthDateBox}
 ${script}`,
   });
 
-  const logoOrigin = gate.logo ? ` ${logoImageSources(gate.logo)}` : "";
+  const logoOrigin = logoUrl ? ` ${logoImageSources(logoUrl)}` : "";
   return new Response(html, {
     status,
     headers: {
@@ -220,16 +237,23 @@ ${script}`,
 
 /** "This content isn't available": where an under-age visitor lands without the owner's link. */
 export function ageGateUnavailablePage(
-  code: Pick<RedirectCode, "slug">,
+  code: Pick<RedirectCode, "slug" | "ageGate">,
   intl: ScanPagesIntl = ENGLISH_SCAN_PAGES,
+  branding: GateBranding | null = null,
 ): Response {
   const { t, locale } = intl;
+  // Branded screens only: the code's own logo wins here as on the gate.
+  const logo = branding
+    ? (parseAgeGate(code.ageGate)?.logo ?? branding.logo)
+    : null;
+  const logoSources = logo ? `img-src ${logoImageSources(logo)}; ` : "";
   const html = scanDocument({
     locale,
     title: escapeHtml(t("ageGate.unavailableTitle")),
     fontsOrigin: baseUrl.origin,
+    head: `${logo ? `<style>${SCREEN_CSS}</style>` : ""}${accentStyle(branding)}`,
     body: `<main class="qs-row qs-main"><div class="qs-in"><div class="qs-box">
-<h1>${escapeHtml(t("ageGate.unavailableTitle"))}</h1>
+${logoImage(logo)}<h1>${escapeHtml(t("ageGate.unavailableTitle"))}</h1>
 <p>${escapeHtml(t("ageGate.unavailableMessage"))}</p>
 </div></div></main>
 <footer class="qs-row qs-foot"><div class="qs-in"><a href="${escapeHtml(reportAbuseUrl(code.slug))}" rel="nofollow">${escapeHtml(t("reportAbuse"))}</a></div></footer>`,
@@ -242,7 +266,7 @@ export function ageGateUnavailablePage(
       "Content-Language": locale,
       Vary: "Accept-Language",
       "X-Robots-Tag": "noindex",
-      "Content-Security-Policy": `default-src 'none'; font-src ${baseUrl.origin}; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`,
+      "Content-Security-Policy": `default-src 'none'; ${logoSources}font-src ${baseUrl.origin}; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'`,
     },
   });
 }
@@ -335,9 +359,15 @@ export async function ageGateResponse(
     // lifecycleState only gates codes with a valid gate; never reached.
     throw new Error("The age gate needs a gate");
   }
-  if (request.method !== "POST") return ageGatePage(code, gate, intl);
+  // One branding read, for whichever screen is rendered (none on a 303).
+  const screen = async (options: Screen = {}) =>
+    ageGatePage(code, gate, intl, {
+      ...options,
+      branding: await gateBrandingForCode(code),
+    });
+  if (request.method !== "POST") return screen();
   if (await isAnswerRateLimited(code, request)) {
-    return ageGatePage(code, gate, intl, {
+    return screen({
       status: 429,
       error: "tooManyAttempts",
     });
@@ -353,7 +383,7 @@ export async function ageGateResponse(
 
   if (answer === "yes") {
     if (gate.notice?.checkbox && !consent) {
-      return ageGatePage(code, gate, intl, {
+      return screen({
         status: 400,
         error: "agreeMissing",
       });
@@ -369,7 +399,7 @@ export async function ageGateResponse(
     count("declined");
     return seeOther(gate.notice.leave.url);
   }
-  return ageGatePage(code, gate, intl, { status: 400 });
+  return screen({ status: 400 });
 }
 
 /** Whether this GET asks for the "not available" screen (after "No"). */

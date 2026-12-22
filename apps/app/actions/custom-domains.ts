@@ -13,6 +13,12 @@ import {
   setDomainAppLinks,
   verifyDomain,
 } from "@/app/(app)/dashboard/domains/_lib/domains";
+import {
+  type GateBranding,
+  gateBrandingSchema,
+  normalizeGateBranding,
+} from "@/lib/age-gate/branding";
+import { setGateBranding } from "@/lib/age-gate/branding-server";
 import { appLinksSchema } from "@/lib/app-links/shared";
 import { CODE_ACTION_MESSAGES, ownMessage } from "@/lib/code-actions/messages";
 import { codeActionText } from "@/lib/code-actions/messages-server";
@@ -172,6 +178,21 @@ export async function saveCustomDomainAppLinks(input: {
       scope,
       parse(idInputSchema, { id: input.id }).id,
       parse(appLinksSchema.nullable(), input.appLinks),
+    ),
+  );
+}
+
+/**
+ * The workspace's default gate screen look on its custom domains
+ * (lib/age-gate/branding); null, or nothing set, removes it.
+ */
+export async function saveGateScreenBranding(
+  input: unknown,
+): Promise<CustomDomainActionResult<GateBranding | null>> {
+  return mutate("saveGateScreenBranding", (scope) =>
+    setGateBranding(
+      scope,
+      normalizeGateBranding(parse(gateBrandingSchema.nullable(), input)),
     ),
   );
 }

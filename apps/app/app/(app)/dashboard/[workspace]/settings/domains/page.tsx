@@ -18,10 +18,12 @@ import {
 import { requireDashboardScope } from "@/app/(app)/dashboard/codes/_lib/qr-codes";
 import { DomainsManager } from "@/app/(app)/dashboard/domains/_components/domains-manager";
 import { DomainsSample } from "@/app/(app)/dashboard/domains/_components/domains-sample";
+import { GateBrandingSection } from "@/app/(app)/dashboard/domains/_components/gate-branding-section";
 import { getDomainsOverview } from "@/app/(app)/dashboard/domains/_lib/domains";
 import { UpgradeButton } from "@/app/(app)/dashboard/team/_components/small-actions";
 import { InfoHint } from "@/components/help/info-hint";
 import { UpgradeGate } from "@/components/limits/upgrade-gate";
+import { getGateBranding } from "@/lib/age-gate/branding-server";
 import { getCheckoutOpen } from "@/lib/checkout-availability";
 import { getDomainConnectOffers } from "@/lib/domain-connect/offers";
 import { parseConnectReturn } from "@/lib/domain-connect/return";
@@ -162,6 +164,10 @@ export default async function DomainsPage({
   const connectOffers =
     pending.length > 0 ? getDomainConnectOffers(pending) : undefined;
 
+  // Owners and admins only, like the domains: the default look of the gate
+  // screen on codes that use them.
+  const gateBranding = canManage ? await getGateBranding(scope) : null;
+
   return (
     <>
       {header}
@@ -193,6 +199,10 @@ export default async function DomainsPage({
           domains={domains}
           limit={limit}
         />
+
+        {canManage && (domains.length > 0 || gateBranding) && (
+          <GateBrandingSection branding={gateBranding} canEdit={limit > 0} />
+        )}
       </SettingsStack>
     </>
   );

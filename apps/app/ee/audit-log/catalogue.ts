@@ -266,6 +266,10 @@ export const AUDIT_ACTIONS = {
     category: "domains",
     sentence: "Removed the domain {target}",
   },
+  "domain.gate_branding_changed": {
+    category: "domains",
+    sentence: "Changed the gate screen branding",
+  },
 
   // Workspace
   "workspace.renamed": {

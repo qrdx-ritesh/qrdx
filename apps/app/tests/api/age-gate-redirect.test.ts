@@ -433,3 +433,50 @@ describe("an uploaded logo", () => {
     );
   });
 });
+
+describe("a workspace's branding on its custom domain", () => {
+  const branded = () => {
+    fakeDb.seed("customDomain", [
+      {
+        id: "dom_1",
+        userId: "u_alice",
+        organizationId: "org_1",
+        hostname: "go.brewery.example",
+        verified: true,
+      },
+    ]);
+    fakeDb.seed("gateBranding", [
+      {
+        organizationId: "org_1",
+        logo: "https://cdn.brewery.example/brand.png",
+        accentColor: "#7a1f2b",
+      },
+    ]);
+  };
+
+  it("dresses the screen of a code on that domain", async () => {
+    seedCode({ domainId: "dom_1", organizationId: "org_1" });
+    branded();
+    const html = await (await visit(PHONE)).text();
+    expect(html).toContain("https://cdn.brewery.example/brand.png");
+    expect(html).toContain("--blue:#7a1f2b");
+  });
+
+  it("dresses the not-available screen after No", async () => {
+    seedCode({ domainId: "dom_1", organizationId: "org_1" });
+    branded();
+    const response = await visit(PHONE, {
+      url: "http://localhost:3000/q/Beer123?unavailable",
+    });
+    expect(response.status).toBe(403);
+    expect(await response.text()).toContain("brand.png");
+  });
+
+  it("leaves a code on the default link plain", async () => {
+    seedCode({ organizationId: "org_1" });
+    branded();
+    const html = await (await visit(PHONE)).text();
+    expect(html).not.toContain("brand.png");
+    expect(html).not.toContain("--blue:#7a1f2b");
+  });
+});

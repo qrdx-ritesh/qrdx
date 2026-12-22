@@ -9969,6 +9969,22 @@
           "fingerprintsHint": "One per line, from your app signing key (Google Play Console, App integrity). Every package above gets each one.",
           "save": "Save app links",
           "saved": "App links saved. Phones pick them up when your app is installed or updated."
+        },
+        "gateBranding": {
+          "title": "Gate screen branding",
+          "description": "The default look of the age gate and notice screen on codes that use your custom domains.",
+          "logo": "Default logo",
+          "logoHint": "Shown when a code’s gate has no logo of its own. Use an https image link or upload one.",
+          "upload": "Upload",
+          "accent": "Button color",
+          "accentHint": "A hex color such as #155dfc. The button label is white, so use a dark enough color.",
+          "pickColor": "Pick a color",
+          "planNeeded": "Your plan no longer includes custom domains. You can remove the branding, but not change it.",
+          "save": "Save",
+          "remove": "Remove",
+          "saved": "Branding saved",
+          "removed": "Branding removed",
+          "failed": "Something went wrong. Please try again."
         }
       },
       "team": {

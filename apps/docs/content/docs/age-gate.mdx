@@ -44,6 +44,15 @@ The gate comes after the other [code controls](/docs/code-controls): a paused, s
 
 The gate works on every address a code has: its short link, a [custom domain](/docs/custom-domains), old links added as path aliases and GS1 Digital Link addresses.
 
+## Branding on your custom domains
+
+Under **Settings**, **Domains**, **Gate screen branding**, owners and admins can set two defaults for the whole workspace:
+
+- **Default logo**: shown when a code's gate has no logo of its own. A logo set on the code wins.
+- **Button color**: a hex color for the buttons, checkbox and focus outlines. The button label is white, so colors too light to read are refused.
+
+They apply to gated codes that use one of the workspace's verified [custom domains](/docs/custom-domains), including the "This content isn't available" screen. Codes on the default short link keep the plain style. Setting them needs a plan with custom domains; you can remove them on any plan, and a downgrade keeps them as set. This setting is in the dashboard only, not in the API.
+
 ## What's counted
 
 The code's **Analytics** tab gets an **Age gate** card with three numbers for the period you're looking at:
@@ -64,4 +73,4 @@ Answers and dates of birth aren't stored, only these daily counts. They're in yo
 - A downgrade never removes a gate: it keeps working as set.
 - On a hosted page, the gate covers opening the page. Files the page links to, such as a contact card or a calendar file, open for anyone who has their link.
 - A code frozen over the Free plan's limit can't be changed, its gate included, until the workspace upgrades or archives codes.
-- The gate isn't connected to your workspace's look: it uses QRdx's plain scan-page style, with your logo when you add one.
+- The screen uses QRdx's plain scan-page style, with your logo when you add one. On a custom domain you can set a [default logo and button color](#branding-on-your-custom-domains).

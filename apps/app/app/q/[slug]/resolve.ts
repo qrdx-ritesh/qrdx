@@ -8,6 +8,7 @@ import { createRateLimiter, slidingWindow } from "@repo/rate-limit";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { after, type NextRequest } from "next/server";
 import { CUSTOM_DOMAIN_HEADER } from "@/app/(app)/dashboard/domains/_lib/hostname";
+import { gateBrandingForCode } from "@/lib/age-gate/branding-server";
 import { countAgeGate } from "@/lib/age-gate/counts";
 import { ageGateUnavailablePage, asksUnavailable } from "@/lib/age-gate/screen";
 import { scanPagesIntlFor } from "@/lib/i18n/scan-pages";
@@ -299,7 +300,11 @@ export async function resolveShortLink(
   const screenGate =
     lifecycle.action === "gate" && lifecycle.reason === "screen";
   if (screenGate && request.method !== "POST" && asksUnavailable(request)) {
-    return ageGateUnavailablePage(code, await scanPagesIntlFor(request));
+    return ageGateUnavailablePage(
+      code,
+      await scanPagesIntlFor(request),
+      await gateBrandingForCode(code),
+    );
   }
 
   const now = new Date();

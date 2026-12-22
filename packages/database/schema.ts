@@ -1682,6 +1682,21 @@ export const customDomain = pgTable(
   ]
 );
 
+// A workspace's default look for the age gate's screen on codes that use one
+// of its custom domains (apps/app/lib/age-gate/branding.ts). One row per
+// workspace; no row = the plain scan-page style. Reads tolerate the table not
+// existing yet.
+export const gateBranding = pgTable("gate_branding", {
+  organizationId: text("organization_id")
+    .primaryKey()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  // An https image link
+  logo: text("logo"),
+  // #rrggbb
+  accentColor: text("accent_color"),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 /** Dynamic QR codes: the printed QR encodes a short link that redirects here. */
 export const qrCode = pgTable(
   "qr_code",
