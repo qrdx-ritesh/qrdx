@@ -29,6 +29,7 @@ function tokensOfPaint(paint: FrameSpecPaint, into: Set<string>) {
   if (typeof paint === "object" && "gradient" in paint) {
     tokensOfColor(paint.gradient.from, into);
     tokensOfColor(paint.gradient.to, into);
+    if (paint.gradient.via) tokensOfColor(paint.gradient.via, into);
     return;
   }
   tokensOfColor(paint, into);

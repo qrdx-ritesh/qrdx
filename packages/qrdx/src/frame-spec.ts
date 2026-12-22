@@ -26,7 +26,12 @@ import {
   sanitizeFrameText,
 } from "../types/frame-spec-rules";
 import { DEFAULT_BGCOLOR } from "./constants";
-import type { FrameLabel, FrameLayout, FrameShape } from "./frame";
+import {
+  FRAME_LABEL_FONTS,
+  type FrameLabel,
+  type FrameLayout,
+  type FrameShape,
+} from "./frame";
 import { FRAME_ICON_BOX, getFrameIconPath } from "./frame-icons";
 import { arcLabels, estimateTextEm, mixFrameColors } from "./frame-text";
 import { circlePath } from "./shapes";
@@ -393,6 +398,15 @@ function gradientSteps(
   const steps = gradient.steps ?? 32;
   const from = resolve(gradient.from);
   const to = resolve(gradient.to);
+  const via = gradient.via === undefined ? null : resolve(gradient.via);
+  const colorAt = (t: number) => {
+    if (!via) {
+      return mixFrameColors(from, to, t);
+    }
+    return t < 0.5
+      ? mixFrameColors(from, via, t * 2)
+      : mixFrameColors(via, to, t * 2 - 1);
+  };
   const span = max - min;
   // Neighbours overlap slightly so no anti-aliasing seam shows
   const overlap = span * 0.002;
@@ -425,7 +439,7 @@ function gradientSteps(
     shapes.push({
       type: "path",
       d: polygonsToPath(pieces),
-      fill: mixFrameColors(from, to, (i + 0.5) / steps),
+      fill: colorAt((i + 0.5) / steps),
       fillRule,
     });
   }
@@ -487,13 +501,25 @@ function compileLabel(
   field: string
 ): FrameLabel[] {
   const color = resolve(label.color);
-  const weight = label.weight === "regular" ? { fontWeight: 400 } : {};
+  // What the label's type adds to the layout ("sans" and bold are the default)
+  const weight = {
+    ...(label.weight === "regular" && { fontWeight: 400 }),
+    ...(label.font &&
+      label.font !== "sans" && {
+        fontFamily: FRAME_LABEL_FONTS[label.font],
+      }),
+  };
+  // Courier's letters are all 0.6em wide
+  const textEm =
+    label.font === "mono"
+      ? Math.max([...text].length * 0.6, estimateTextEm(text))
+      : estimateTextEm(text);
   if (label.type === "curved") {
     const { cx, cy, radius, side, spread = 140 } = label.curve;
     const arc = radius * k * ((spread * Math.PI) / 180);
     const fontSize = Math.min(
       label.fontSize * k * fontScale,
-      arc / (estimateTextEm(text) + 0.08 * text.length)
+      arc / (textEm + 0.08 * text.length)
     );
     return arcLabels(
       text,
@@ -519,7 +545,7 @@ function compileLabel(
   const fontSize = Math.min(
     base * fontScale,
     height * FRAME_SPEC_LABEL_MAX_FONT,
-    width / estimateTextEm(text)
+    width / textEm
   );
   const align = label.align ?? "middle";
   return [

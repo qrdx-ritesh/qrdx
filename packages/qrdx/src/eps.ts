@@ -39,6 +39,7 @@ import {
   type PaintState,
   rasterizeImage,
   SvgPainter,
+  standardFontOf,
 } from "./utils/svg-painter";
 
 const MM_PER_INCH = 25.4;
@@ -296,8 +297,20 @@ function psString(text: string): string {
   return `${out})`;
 }
 
+const EPS_FACES = {
+  serif: [
+    ["/QRDX-Serif", "Times-Roman"],
+    ["/QRDX-SerifBold", "Times-Bold"],
+  ],
+  mono: [
+    ["/QRDX-Mono", "Courier"],
+    ["/QRDX-MonoBold", "Courier-Bold"],
+  ],
+} as const;
+
 class EpsPainter extends SvgPainter {
   readonly out: string[] = [];
+  readonly faces = new Map<string, string>();
   /** Shading dictionary → the name it is defined under in qrdxdict */
   readonly shadingNames = new Map<string, string>();
   private readonly cmyk: boolean;
@@ -462,7 +475,14 @@ class EpsPainter extends SvgPainter {
     const bold =
       state.fontWeight === "bold" ||
       Number.parseInt(state.fontWeight, 10) >= 600;
-    const font = bold ? "/QRDX-Bold" : "/QRDX-Regular";
+    const face = standardFontOf(state.fontFamily);
+    let font: string = bold ? "/QRDX-Bold" : "/QRDX-Regular";
+    if (face !== "sans") {
+      const [name, base] = EPS_FACES[face][bold ? 1 : 0];
+      // Defined only when used, after the prolog
+      this.faces.set(name, base);
+      font = name;
+    }
     const fontSize = fmt(state.fontSize * scale);
     const maxWidth = Number.parseFloat(node.attrs["data-max-width"] ?? "");
     const fit =
@@ -635,6 +655,7 @@ export async function svgToEPS(
       painter.shadingNames,
       ([dictionary, name]) => `/${name} ${dictionary} def`
     ),
+    ...Array.from(painter.faces, ([name, base]) => `${name} /${base} latin1`),
     "gsave",
     ...painter.out,
     "grestore",

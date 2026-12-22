@@ -6,7 +6,7 @@ import { Button } from "@repo/design-system/components/ui/button";
 import { Input } from "@repo/design-system/components/ui/input";
 import { Label } from "@repo/design-system/components/ui/label";
 import { useQuery } from "@tanstack/react-query";
-import { DocumentUpload, Global } from "iconsax-reactjs";
+import { DocumentUpload, Global, MagicStar } from "iconsax-reactjs";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
@@ -21,6 +21,7 @@ import { getSavedCommunityFrames } from "@/actions/community";
 import { useEditableStyle } from "@/components/editor/style-scope";
 import { peekOfficialEntryOfSpec } from "@/lib/frames/library";
 import { useFrameLibrary } from "@/lib/frames/use-frame-library";
+import { useThemesData } from "@/lib/hooks/themes/use-themes-data";
 import { useSessionGuard } from "@/lib/hooks/use-gaurds";
 import { soundEvent } from "@/lib/sound/emit";
 import { SectionContext } from "../section-context";
@@ -57,6 +58,11 @@ const ImportFrameDialog = dynamic(() =>
     (module) => module.ImportFrameDialog,
   ),
 );
+const FrameStudio = dynamic(() =>
+  import("@/components/editor/frame-studio/frame-studio").then(
+    (module) => module.FrameStudio,
+  ),
+);
 const PublishFrameDialog = dynamic(() =>
   import("@/components/community/publish-frame-dialog").then(
     (module) => module.PublishFrameDialog,
@@ -65,6 +71,7 @@ const PublishFrameDialog = dynamic(() =>
 
 const NONE = "none";
 const SAVED_PREFIX = "saved:";
+const THEME_PREFIX = "theme:";
 const SHAPE_PREFIX = "shape:";
 const CUSTOM_ID = "custom";
 
@@ -108,7 +115,32 @@ export function FrameStylePicker({
   const shapes = given ?? own;
   const frame: AnyQRFrame = style.frame ?? { style: "none" };
   const custom = frame.style === "custom" ? frame : null;
-  const { data: saved = [] } = useSavedFrames();
+  const { data: community = [] } = useSavedFrames();
+  const { data: themes } = useThemesData();
+  // Saved frames: the community ones, then the custom frames of your
+  // workspace's themes (where Frame Studio saves)
+  const saved = useMemo(() => {
+    const list = community.map((item) => ({
+      id: `${SAVED_PREFIX}${item.id}`,
+      name: item.name,
+      frame: item.frame,
+    }));
+    const seen = new Set(list.map((item) => JSON.stringify(item.frame.spec)));
+    for (const theme of themes ?? []) {
+      const own = theme.style?.frame;
+      if (own?.style !== "custom") continue;
+      const spec = JSON.stringify(own.spec);
+      if (seen.has(spec)) continue;
+      seen.add(spec);
+      list.push({
+        id: `${THEME_PREFIX}${theme.id}`,
+        name: theme.name,
+        frame: own,
+      });
+    }
+    return list;
+  }, [community, themes]);
+  const [studioOpen, setStudioOpen] = useState(false);
   const { checkValidSession } = useSessionGuard();
   const [importOpen, setImportOpen] = useState(false);
   // The dialog loads on first open, then stays mounted (for its exit)
@@ -152,11 +184,11 @@ export function FrameStylePicker({
       ),
       ...saved.map(
         (item): FrameChoice => ({
-          id: `${SAVED_PREFIX}${item.id}`,
+          id: item.id,
           name: item.name,
           frame: item.frame,
           group: "saved",
-          keywords: "saved community",
+          keywords: "saved community studio theme",
         }),
       ),
     ];
@@ -218,24 +250,37 @@ export function FrameStylePicker({
     <>
       <FramePicker
         action={
-          <Button
-            className="shrink-0"
-            onClick={() => {
-              if (!checkValidSession("upload_frame")) return;
-              setImportUsed(true);
-              setImportOpen(true);
-            }}
-            size="sm"
-            title={t("uploadSvg")}
-            type="button"
-            variant="outline"
-          >
-            <DocumentUpload aria-hidden className="size-4" />
-            {/* Icon only in the preview's narrow frame menu */}
-            <span className="sr-only @[20rem]/frame-search:not-sr-only">
-              {t("uploadSvg")}
-            </span>
-          </Button>
+          <div className="flex shrink-0 gap-1.5">
+            <Button
+              onClick={() => setStudioOpen(true)}
+              size="sm"
+              title={t("frameStudio")}
+              type="button"
+              variant="outline"
+            >
+              <MagicStar aria-hidden className="size-4" />
+              <span className="sr-only @[28rem]/frame-search:not-sr-only">
+                {t("frameStudio")}
+              </span>
+            </Button>
+            <Button
+              onClick={() => {
+                if (!checkValidSession("upload_frame")) return;
+                setImportUsed(true);
+                setImportOpen(true);
+              }}
+              size="sm"
+              title={t("uploadSvg")}
+              type="button"
+              variant="outline"
+            >
+              <DocumentUpload aria-hidden className="size-4" />
+              {/* Icon only in the preview's narrow frame menu */}
+              <span className="sr-only @[20rem]/frame-search:not-sr-only">
+                {t("uploadSvg")}
+              </span>
+            </Button>
+          </div>
         }
         active={active}
         choices={pickerChoices}
@@ -270,6 +315,9 @@ export function FrameStylePicker({
       />
       {given ? null : (
         <div className="mt-3 space-y-3 empty:hidden">{own.panel}</div>
+      )}
+      {studioOpen && (
+        <FrameStudio onOpenChange={setStudioOpen} open={studioOpen} />
       )}
       {importUsed && (
         <ImportFrameDialog

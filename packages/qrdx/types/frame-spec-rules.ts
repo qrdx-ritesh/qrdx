@@ -184,6 +184,12 @@ export const FRAME_SPEC_DEFAULT_FONT = 0.52;
  */
 export const FRAME_SPEC_CAP_HALF = 0.35;
 
+/**
+ * The type a label is set in: system fonts only, so nothing is fetched, each
+ * with a PDF and EPS standard font (Helvetica, Times, Courier).
+ */
+export const FRAME_SPEC_FONTS = ["sans", "serif", "mono"] as const;
+
 /** The largest font a text label draws (at the largest fontScale). */
 function textLabelMaxFont(
   label: Extract<FrameSpecLabel, { type: "text" }>

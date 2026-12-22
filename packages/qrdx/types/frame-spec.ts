@@ -16,6 +16,7 @@ import {
   checkFrameSpec,
   FRAME_COLOR_TOKENS,
   FRAME_ICONS,
+  FRAME_SPEC_FONTS,
   FRAME_SPEC_KIND,
   FRAME_SPEC_LIMITS,
   FRAME_SPEC_VERSION,
@@ -30,6 +31,7 @@ export {
   FRAME_ICONS,
   FRAME_SPEC_CAP_HALF,
   FRAME_SPEC_DEFAULT_FONT,
+  FRAME_SPEC_FONTS,
   FRAME_SPEC_KIND,
   FRAME_SPEC_LABEL_MAX_FONT,
   FRAME_SPEC_LIMITS,
@@ -100,6 +102,8 @@ export const frameSpecPaintSchema = z.union([
       gradient: z
         .object({
           from: frameSpecColorSchema,
+          /** A middle color: from, via, to */
+          via: frameSpecColorSchema.optional(),
           to: frameSpecColorSchema,
           direction: z.enum(["horizontal", "vertical"]).optional(),
           steps: z
@@ -248,6 +252,8 @@ const labelFields = {
   maxLength: z.int().min(1).max(FRAME_TEXT_MAX_LENGTH).optional(),
   color: frameSpecColorSchema,
   weight: z.enum(["bold", "regular"]).optional(),
+  /** Default "sans" */
+  font: z.enum(FRAME_SPEC_FONTS).optional(),
   /**
    * A band of the artboard that goes away when the label shows no text:
    * the rows from `y` to `y + height` are cut out, everything below moves

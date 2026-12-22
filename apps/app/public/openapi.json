@@ -9404,6 +9404,10 @@
                       "type": "string",
                       "enum": ["bold", "regular"]
                     },
+                    "font": {
+                      "type": "string",
+                      "enum": ["sans", "serif", "mono"]
+                    },
                     "collapse": {
                       "type": "object",
                       "properties": {
@@ -9491,6 +9495,10 @@
                     "weight": {
                       "type": "string",
                       "enum": ["bold", "regular"]
+                    },
+                    "font": {
+                      "type": "string",
+                      "enum": ["sans", "serif", "mono"]
                     },
                     "collapse": {
                       "type": "object",
@@ -9656,6 +9664,9 @@
                 "type": "object",
                 "properties": {
                   "from": {
+                    "$ref": "#/components/schemas/FrameSpecColor"
+                  },
+                  "via": {
                     "$ref": "#/components/schemas/FrameSpecColor"
                   },
                   "to": {

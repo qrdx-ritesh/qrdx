@@ -3894,7 +3894,8 @@
         "theFrameIsAddedAround": "The frame is added around the code, so the downloaded image gets bigger and the code itself stays scannable.",
         "label": "Label",
         "pickAFrameFirst": "Pick a frame first",
-        "none": "None"
+        "none": "None",
+        "frameStudio": "Frame Studio"
       },
       "frameFields": {
         "textSize": "Text size"
@@ -4125,6 +4126,59 @@
         "blocksCloser": "Under the blocks finish a shadow is drawn at most {max} away, so the code still scans.",
         "blocksDots": "A shadow isn't drawn with these dots under the blocks finish: they already read with little to spare there, and even a faint copy is missed by strict decoders. Pick another dot shape or finish to show it.",
         "blocksColors": "A shadow isn't drawn under the blocks finish on a picture or a see-through color: the rule that keeps it scannable there reads the code's colors. Use solid colors or gradients to show it."
+      },
+      "frameStudio": {
+        "title": "Frame Studio",
+        "description": "Design a frame, or put your code on your own SVG artwork. It all happens in your browser.",
+        "designTab": "Design",
+        "uploadTab": "Upload SVG",
+        "shape": "Shape",
+        "shapes": {
+          "rounded": "Rounded",
+          "badge": "Badge",
+          "ticket": "Ticket",
+          "bubble": "Speech bubble",
+          "phone": "Phone"
+        },
+        "label": "Label",
+        "secondLine": "Second line",
+        "textPosition": "Text position",
+        "top": "Top",
+        "bottom": "Bottom",
+        "font": "Font",
+        "fonts": {
+          "sans": "Sans",
+          "serif": "Serif",
+          "mono": "Mono"
+        },
+        "weight": "Weight",
+        "bold": "Bold",
+        "regular": "Regular",
+        "addIcon": "Add an icon",
+        "removeIcon": "Remove icon",
+        "fill": "Fill",
+        "solid": "Solid",
+        "vertical": "Top to bottom",
+        "horizontal": "Left to right",
+        "frameColor": "Frame color",
+        "textColor": "Text color",
+        "endColor": "End color",
+        "middleColor": "Middle color",
+        "addMiddleColor": "Add a middle color",
+        "removeMiddleColor": "Remove middle color",
+        "chooseSvg": "Choose an SVG file (up to 200 KB)",
+        "svgTooLarge": "SVG files can be up to 200 KB.",
+        "safeZoneHint": "Drag the dashed area to place the code, or its corner to resize it. Arrow keys work too. The area is always kept clear: artwork under it is covered.",
+        "moveCodeArea": "Move the code area",
+        "resizeCodeArea": "Resize the code area",
+        "scanScore": "Scan score {score} · {grade}",
+        "checking": "Checking the scan score…",
+        "name": "Frame name",
+        "save": "Save to themes",
+        "saved": "Saved",
+        "exportJson": "Export JSON",
+        "publish": "Publish to community",
+        "useFrame": "Use frame"
       }
     },
     "customTextarea": {

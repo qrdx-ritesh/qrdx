@@ -39,6 +39,20 @@ function transformSegment(segment: Segment, matrix: Matrix): Segment {
   return { op: segment.op, x, y };
 }
 
+/** Which standard PDF/PostScript face stands in for a CSS font stack. */
+export function standardFontOf(
+  family: string | undefined
+): "sans" | "serif" | "mono" {
+  const stack = family?.toLowerCase() ?? "";
+  if (/monospace|courier/.test(stack)) {
+    return "mono";
+  }
+  // "sans-serif" contains "serif"
+  return /serif|times/.test(stack.replace(/sans-serif/g, ""))
+    ? "serif"
+    : "sans";
+}
+
 export interface PaintState {
   matrix: Matrix;
   fill: string;
@@ -51,6 +65,8 @@ export interface PaintState {
   strokeLinecap?: string;
   fontSize: number;
   fontWeight: string;
+  /** Inherited font-family; unset draws as sans-serif */
+  fontFamily?: string;
   textAnchor: string;
   /** Viewport size, for percentage lengths */
   viewport: [number, number];
@@ -845,6 +861,7 @@ export abstract class SvgPainter {
       fontSize:
         fontSize === undefined ? parent.fontSize : length(fontSize, 16, 16),
       fontWeight: readStyle(node, "font-weight") ?? parent.fontWeight,
+      fontFamily: readStyle(node, "font-family") ?? parent.fontFamily,
       textAnchor: readStyle(node, "text-anchor") ?? parent.textAnchor,
     };
     // The code's background sits on paper (see `flatten`); a heart or

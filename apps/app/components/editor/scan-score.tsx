@@ -183,6 +183,31 @@ interface ScanScoreBadgeProps {
   onStyleChange?: (change: Partial<QRStyle>) => void;
 }
 
+/** What the preview renders for a design: the props a scan check reads. */
+export function scanScoreProps(style: QRStyle, value: string) {
+  return {
+    ...getQRData({
+      value,
+      fgColor: style.fgColor,
+      bgColor: style.bgColor,
+      eyeColor: style.eyeColor,
+      dotColor: style.dotColor,
+      bodyPattern: style.bodyPattern,
+      hideLogo: !style.showLogo,
+      logo: style.customLogo ?? DEFAULT_QR_LOGO,
+      level: style.level,
+      margin: style.margin,
+      ...styleEngineOptions(style, value),
+    }),
+    level: style.level,
+    cornerEyePattern: style.cornerEyePattern,
+    cornerEyeDotPattern: style.cornerEyeDotPattern,
+    frame: style.frame,
+    margin: style.margin,
+    art: style.art,
+  };
+}
+
 /**
  * "Scan score 92 · Great" badge for the editor preview. Shows a spinner until
  * the first score for the current content is ready; while a style change is
@@ -212,31 +237,7 @@ export function ScanScoreBadge({
   /** The label animates in only when it changes, not on first show. */
   const labelChanged = useRef(false);
 
-  // Same props the preview renders
-  const qrProps = useMemo(
-    () => ({
-      ...getQRData({
-        value,
-        fgColor: style.fgColor,
-        bgColor: style.bgColor,
-        eyeColor: style.eyeColor,
-        dotColor: style.dotColor,
-        bodyPattern: style.bodyPattern,
-        hideLogo: !style.showLogo,
-        logo: style.customLogo ?? DEFAULT_QR_LOGO,
-        level: style.level,
-        margin: style.margin,
-        ...styleEngineOptions(style, value),
-      }),
-      level: style.level,
-      cornerEyePattern: style.cornerEyePattern,
-      cornerEyeDotPattern: style.cornerEyeDotPattern,
-      frame: style.frame,
-      margin: style.margin,
-      art: style.art,
-    }),
-    [value, style],
-  );
+  const qrProps = useMemo(() => scanScoreProps(style, value), [value, style]);
   const propsKey = JSON.stringify(qrProps);
   const reportResult = useRef(onResult);
   useEffect(() => {

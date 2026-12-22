@@ -1240,6 +1240,9 @@
                 "from": {
                   "$ref": "#/$defs/FrameSpecColor"
                 },
+                "via": {
+                  "$ref": "#/$defs/FrameSpecColor"
+                },
                 "to": {
                   "$ref": "#/$defs/FrameSpecColor"
                 },
@@ -1388,6 +1391,14 @@
                 "regular"
               ]
             },
+            "font": {
+              "type": "string",
+              "enum": [
+                "sans",
+                "serif",
+                "mono"
+              ]
+            },
             "collapse": {
               "type": "object",
               "properties": {
@@ -1500,6 +1511,14 @@
               "enum": [
                 "bold",
                 "regular"
+              ]
+            },
+            "font": {
+              "type": "string",
+              "enum": [
+                "sans",
+                "serif",
+                "mono"
               ]
             },
             "collapse": {

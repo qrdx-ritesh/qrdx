@@ -1519,6 +1519,8 @@ export interface components {
                 color: components["schemas"]["FrameSpecColor"];
                 /** @enum {string} */
                 weight?: "bold" | "regular";
+                /** @enum {string} */
+                font?: "sans" | "serif" | "mono";
                 collapse?: {
                     y: number;
                     height: number;
@@ -1543,6 +1545,8 @@ export interface components {
                 color: components["schemas"]["FrameSpecColor"];
                 /** @enum {string} */
                 weight?: "bold" | "regular";
+                /** @enum {string} */
+                font?: "sans" | "serif" | "mono";
                 collapse?: {
                     y: number;
                     height: number;
@@ -1571,6 +1575,7 @@ export interface components {
         FrameSpecPaint: components["schemas"]["FrameSpecColor"] | {
             gradient: {
                 from: components["schemas"]["FrameSpecColor"];
+                via?: components["schemas"]["FrameSpecColor"];
                 to: components["schemas"]["FrameSpecColor"];
                 /** @enum {string} */
                 direction?: "horizontal" | "vertical";

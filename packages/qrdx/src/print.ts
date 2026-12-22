@@ -43,6 +43,7 @@ import {
   type PaintState,
   rasterizeImage,
   SvgPainter,
+  standardFontOf,
 } from "./utils/svg-painter";
 
 export { type RGBAColor, rgbToCmyk } from "./utils/parse-color";
@@ -163,6 +164,8 @@ interface JsPDFInternals {
   scaleFactor: number;
   pageSize: { getHeight(): number };
 }
+
+const PDF_FACES = { sans: "helvetica", serif: "times", mono: "courier" };
 
 /**
  * Smooth shadings in the page's /Shading resources, painted with `sh`.
@@ -480,7 +483,10 @@ class PdfPainter extends SvgPainter {
     const bold =
       state.fontWeight === "bold" ||
       Number.parseInt(state.fontWeight, 10) >= 600;
-    this.pdf.setFont("helvetica", bold ? "bold" : "normal");
+    this.pdf.setFont(
+      PDF_FACES[standardFontOf(state.fontFamily)],
+      bold ? "bold" : "normal"
+    );
     // jsPDF font sizes are in points; the artwork is in millimetres.
     let fontSize = state.fontSize * scale * (72 / MM_PER_INCH);
     this.pdf.setFontSize(fontSize);

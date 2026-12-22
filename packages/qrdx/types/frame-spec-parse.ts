@@ -15,6 +15,7 @@ import {
   checkFrameSpec,
   FRAME_COLOR_TOKENS,
   FRAME_ICONS,
+  FRAME_SPEC_FONTS,
   FRAME_SPEC_KIND,
   FRAME_SPEC_LIMITS,
   FRAME_SPEC_VERSION,
@@ -513,6 +514,7 @@ const paint = union([
   strict({
     gradient: strict({
       from: color,
+      via: optional(color),
       to: color,
       direction: optional(oneOf(["horizontal", "vertical"])),
       steps: optional(int(gte(2), lte(FRAME_SPEC_LIMITS.maxGradientSteps))),
@@ -591,6 +593,7 @@ const labelFields = () => ({
   maxLength: optional(int(gte(1), lte(FRAME_TEXT_MAX_LENGTH))),
   color,
   weight: optional(oneOf(["bold", "regular"])),
+  font: optional(oneOf(FRAME_SPEC_FONTS)),
   collapse: optional(strict({ y: num, height: positive })),
 });
 
